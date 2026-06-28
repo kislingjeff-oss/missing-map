@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Missing Map — Interactive</title>
+<style>
+/* ── Reset ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: #e8e2d5; color: #2a1808; overflow: hidden; height: 100vh; }
+
+/* ── Page shell ──────────────────────────────────── */
+.page { display: flex; flex-direction: column; height: 100vh; }
+
+/* ── Header ─────────────────────────────────────── */
+.page-header {
+  text-align: center;
+  padding: 14px 20px 10px;
+  background: #e8e2d5;
+  border-bottom: 1.5px solid #c8b870;
+  flex-shrink: 0;
+}
+.page-header h1 { font-size: 1.7rem; font-weight: 600; color: #3a2808; letter-spacing: 0.06em; }
+.page-header .subtitle { font-size: 0.88rem; color: #7a6030; font-style: italic; margin-top: 2px; }
+.page-header .hint { font-size: 0.75rem; color: #9a8050; margin-top: 4px; }
+
+/* ── Filter bar ─────────────────────────────────── */
+.filter-bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; background: #ede7d8;
+  border-bottom: 1px solid #c8b870; flex-shrink: 0; flex-wrap: wrap;
+}
+.filter-label { font-size: 0.75rem; color: #7a6030; font-weight: 700; margin-right: 2px; }
+.filter-btn {
+  padding: 3px 11px; border-radius: 20px; border: 1.5px solid #b09850;
+  background: #f4ede0; color: #5a3808; font-size: 0.75rem; cursor: pointer;
+  transition: background 0.18s, color 0.18s; font-family: inherit;
+}
+.filter-btn:hover { background: #e8d8b0; }
+.filter-btn.active { background: #b09850; color: #fff; border-color: #906020; font-weight: 600; }
+.filter-sep { flex: 1; }
+.zoom-controls { display: flex; gap: 4px; }
+.zoom-btn {
+  padding: 3px 9px; border-radius: 5px; border: 1.5px solid #b09850;
+  background: #f4ede0; color: #5a3808; font-size: 0.85rem; cursor: pointer;
+  font-family: inherit; font-weight: 700; transition: background 0.18s;
+}
+.zoom-btn:hover { background: #e8d8b0; }
+
+/* ── Main layout ─────────────────────────────────── */
+.main-layout { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+/* ── Map ─────────────────────────────────────────── */
+.map-wrap {
+  flex: 1; overflow: hidden; position: relative; min-width: 0; cursor: grab;
+}
+.map-wrap.panning { cursor: grabbing; }
+.map-wrap svg { width: 100%; height: 100%; display: block; user-select: none; }
+
+/* ── Hit targets ─────────────────────────────────── */
+.hit-target { fill: transparent; cursor: pointer; }
+.hit-target:hover { fill: rgba(255, 195, 50, 0.12); }
+.path-hit { fill: none; stroke: transparent; stroke-width: 22; cursor: pointer; }
+.path-hit:hover { stroke: rgba(255, 195, 50, 0.18); }
+
+/* Dimmed when filter active */
+.hit-target.dim, .path-hit.dim { pointer-events: none; cursor: default; }
+.vis-dim { opacity: 0.18; transition: opacity 0.3s; }
+.vis-bright { opacity: 1; transition: opacity 0.3s; }
+
+/* Pulse rings (injected by JS) */
+@keyframes ringPulse {
+  0%   { r: 18px; opacity: 0.75; }
+  100% { r: 60px; opacity: 0; }
+}
+.pulse-ring { animation: ringPulse 2s ease-out infinite; pointer-events: none; }
+
+/* ── Info panel ──────────────────────────────────── */
+.info-panel {
+  width: 0; min-width: 0; flex-shrink: 0;
+  overflow: hidden; transition: width 0.35s ease;
+  background: #f4ede0; border-left: 2px solid #b09850;
+  display: flex; flex-direction: column;
+}
+.info-panel.open { width: 350px; min-width: 350px; }
+.panel-scroll { overflow-y: auto; flex: 1; }
+
+.panel-header {
+  padding: 14px 40px 12px 16px; border-bottom: 1px solid #dcc898;
+  background: #f4ede0; position: sticky; top: 0; z-index: 2;
+}
+.panel-stripe { height: 4px; border-radius: 2px; margin-bottom: 10px; }
+.panel-close {
+  position: absolute; top: 12px; right: 10px;
+  background: none; border: none; font-size: 1.1rem; color: #9a7840;
+  cursor: pointer; padding: 3px 7px; border-radius: 4px; transition: background 0.18s;
+}
+.panel-close:hover { background: #e4d0a0; }
+.panel-title { font-size: 1.25rem; font-weight: 700; color: #2a1808; line-height: 1.2; }
+.panel-subtitle { font-size: 0.82rem; color: #7a5030; margin-top: 3px; font-style: italic; }
+.panel-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
+  padding: 2px 8px; border-radius: 12px; text-transform: uppercase;
+}
+.tag-indigenous { background: #d0eada; color: #1a5028; }
+.tag-quaker     { background: #fdefc4; color: #7a4808; }
+.tag-solidarity { background: #cddff4; color: #1a3060; }
+.tag-removal    { background: #f4d0c4; color: #7a1808; }
+
+.panel-body { padding: 0 16px 24px; }
+.panel-section { margin-top: 16px; }
+.panel-section h3 {
+  font-size: 0.78rem; font-weight: 700; color: #7a5020;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 7px; padding-bottom: 4px; border-bottom: 1px solid #e0cfa0;
+}
+.panel-section p { font-size: 0.86rem; line-height: 1.72; color: #2a1808; }
+.panel-section p + p { margin-top: 7px; }
+.panel-nav { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid #dcc898; }
+.panel-nav-btn {
+  flex: 1; padding: 6px 8px; border-radius: 6px; border: 1.5px solid #b09850;
+  background: #f4ede0; color: #5a3808; font-size: 0.75rem; cursor: pointer;
+  font-family: inherit; transition: background 0.18s; text-align: center;
+}
+.panel-nav-btn:hover { background: #e8d8b0; }
+
+/* ── Mobile ─────────────────────────────────────── */
+@media (max-width: 680px) {
+  body { overflow: auto; }
+  .main-layout { flex-direction: column; }
+  .map-wrap { height: 52vh; }
+  .info-panel {
+    width: 100% !important; min-width: 0 !important;
+    max-height: 0; transition: max-height 0.35s ease;
+    border-left: none; border-top: 2px solid #b09850;
+  }
+  .info-panel.open { max-height: 48vh; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="page-header">
+  <h1>The Missing Map</h1>
+  <p class="subtitle">The Spiritual and Historical Geography Absent from Quaker Formation in Iowa</p>
+  <p class="hint">Click any marker or path · Scroll to zoom · Drag to pan</p>
+</header>
+
+<div class="filter-bar">
+  <span class="filter-label">Show:</span>
+  <button class="filter-btn active" data-cat="all">All</button>
+  <button class="filter-btn" data-cat="indigenous">Indigenous History</button>
+  <button class="filter-btn" data-cat="quaker">Quaker History</button>
+  <button class="filter-btn" data-cat="solidarity">Active Solidarity</button>
+  <button class="filter-btn" data-cat="removal">Removals</button>
+  <span class="filter-sep"></span>
+  <div class="zoom-controls">
+    <button class="zoom-btn" id="btnZoomIn" title="Zoom in">＋</button>
+    <button class="zoom-btn" id="btnZoomOut" title="Zoom out">－</button>
+    <button class="zoom-btn" id="btnZoomReset" title="Reset view">Reset</button>
+  </div>
+</div>
+
+<div class="main-layout">
+
+<!-- ════════════════════ MAP ════════════════════ -->
+<div class="map-wrap" id="mapWrap">
+<svg viewBox="0 0 1750 1220" xmlns="http://www.w3.org/2000/svg" id="mainMap" style="touch-action:none">
+<defs>
+  <marker id="arr-red"  markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+    <polygon points="0 0,10 4,0 8" fill="#b03020"/></marker>
+  <marker id="arr-blue-sm" markerWidth="19" markerHeight="14" refX="19" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+    <polygon points="0 0,19 7,0 14" fill="#3060a0"/></marker>
+  <marker id="arr-gold" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
+    <polygon points="0 0,10 4,0 8" fill="#b07a10"/></marker>
+  <pattern id="iowafill" width="10" height="10" patternUnits="userSpaceOnUse">
+    <rect width="10" height="10" fill="#dfd3b4"/>
+    <line x1="0" y1="10" x2="10" y2="0" stroke="#cfc4a4" stroke-width="0.6"/>
+  </pattern>
+  <filter id="shadow" x="-5%" y="-5%" width="115%" height="115%">
+    <feDropShadow dx="2" dy="2" stdDeviation="3" flood-color="#00000022"/>
+  </filter>
+</defs>
+
+<!-- BACKGROUND + FRAME -->
+<rect width="1750" height="1220" fill="#ede7d8"/>
+<rect x="14" y="14" width="1722" height="1192" fill="none" stroke="#b09850" stroke-width="2.5"/>
+<rect x="18" y="18" width="1714" height="1184" fill="none" stroke="#c8b870" stroke-width="0.8"/>
+
+<!-- SURROUNDING STATES — top -->
+<polygon points="22,22 480,22 480,60 127,60 22,60" fill="#d0c9b2" stroke="#a89060" stroke-width="1"/>
+<text x="250" y="48" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="17" fill="#7a6840" font-style="italic">South Dakota</text>
+<polygon points="480,22 1610,22 1610,60 1258,60 480,60" fill="#d0c9b2" stroke="#a89060" stroke-width="1"/>
+<text x="970" y="48" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="17" fill="#7a6840" font-style="italic">Minnesota</text>
+
+<!-- SURROUNDING STATES — sides -->
+<polygon points="22,60 127,60 255,608 22,608" fill="#cec8b0" stroke="#a89060" stroke-width="1"/>
+<text x="62" y="340" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="19" fill="#7a6840" font-style="italic">Nebraska</text>
+<polygon points="1258,22 1610,22 1610,608 1258,608" fill="#d0c9b2" stroke="#a89060" stroke-width="1"/>
+<text x="1434" y="310" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#7a6840" font-style="italic" transform="rotate(90,1434,310)">WI / IL</text>
+
+<!-- BELOW IOWA -->
+<polygon points="235,608 1560,608 1560,648 215,648" fill="#cec8b0" stroke="#a89060" stroke-width="1"/>
+<text x="890" y="634" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#7a6840" font-style="italic">Missouri</text>
+<polygon points="22,648 340,648 340,700 22,700" fill="#cac4ac" stroke="#a89060" stroke-width="1"/>
+<text x="181" y="678" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#7a6840" font-style="italic">Kansas</text>
+
+<!-- IOWA -->
+<polygon points="127,60 1258,60 1258,608 255,608 127,60" fill="url(#iowafill)" stroke="#806030" stroke-width="4" filter="url(#shadow)"/>
+<text x="690" y="545" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="24" fill="#c0b48e" font-style="italic" letter-spacing="14" opacity="0.7">I  O  W  A</text>
+
+<!-- TOP ANNOTATIONS -->
+<text x="690" y="84" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#6a5020" font-style="italic" opacity="0.85">Grant "Peace Policy" — Quaker administrative jurisdiction over Indigenous affairs, 1869–1882</text>
+<text x="690" y="104" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#904020" font-style="italic" opacity="0.9">▲  Quaker-run boarding school sites — 30+ across the region (representative locations shown)</text>
+
+<!-- MESKWAKI WATERMARK -->
+<text x="690" y="172" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="26" fill="#b4a880" letter-spacing="6" font-style="italic" opacity="0.6" transform="rotate(-1.5,690,172)">MESKWAKI AND SAUK GROUND</text>
+<text x="690" y="200" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#a09870" letter-spacing="1" opacity="0.5">thousands of years of Indigenous stewardship, prairie burning, and seasonal movement</text>
+
+<!-- BOARDING SCHOOL MARKERS -->
+<g fill="#a04828" stroke="#c06030" stroke-width="1" opacity="0.85" id="vis-iowa-home">
+  <polygon points="920,298  930,320  910,320"/>
+  <polygon points="52,398   62,420   42,420"/>
+</g>
+<text x="22" y="470" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#904020" font-style="italic" id="vis-iowa-home-lbl">Iowa Home / Gt. Nemaha</text>
+
+<!-- PATH OF REMOVAL -->
+<g id="vis-removal">
+<path d="M 580,506 C 550,556 478,570 400,626 C 380,638 358,660 340,690"
+  stroke="#b03020" stroke-width="4" fill="none" stroke-dasharray="12,6" marker-end="url(#arr-red)" opacity="0.9"/>
+<text x="580" y="470" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="20" fill="#b03020" font-weight="700">Ioway</text>
+<text x="580" y="490" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#903020" font-style="italic">and Meskwaki</text>
+<rect x="416" y="600" width="192" height="62" rx="4" fill="#ede7d8" opacity="0.88"/>
+<text x="421" y="618" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#b03020" font-weight="600">Path of Removal</text>
+<text x="421" y="635" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#903020" font-style="italic">Ioway &amp; Meskwaki</text>
+<text x="421" y="651" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#903020">1836–1845</text>
+<circle cx="340" cy="693" r="9" fill="#b03020" stroke="#d04030" stroke-width="2"/>
+<text x="358" y="685" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#b03020" font-weight="600">Removal Destination</text>
+<text x="358" y="700" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#7a2818">Kansas Territory, 1842</text>
+</g>
+
+<!-- 94-MILE WALK -->
+<g id="vis-walk94">
+<path d="M 649,394 C 622,352 588,284 554,240" stroke="#b07a10" stroke-width="4" fill="none" marker-end="url(#arr-gold)" opacity="0.9"/>
+</g>
+
+<!-- 12-MILE WALK -->
+<g id="vis-walk12">
+<path d="M 1162,380 L 1021,380" stroke="#3060a0" stroke-width="4" fill="none" marker-end="url(#arr-blue-sm)" opacity="0.95"/>
+<text x="1091" y="354" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#1a3060" font-style="italic">12-Mile Walk, 1969, 2013</text>
+<text x="1091" y="416" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#1a3060" font-style="italic">Resilience Hub 2026</text>
+</g>
+
+<!-- ══ LOCATION MARKERS ══ -->
+
+<!-- FORT DODGE -->
+<g id="vis-fort-dodge">
+<circle cx="552" cy="235" r="12" fill="#f8f0dc" stroke="#806030" stroke-width="2.5"/>
+<circle cx="552" cy="235" r="5"  fill="#7a5020"/>
+<line x1="540" y1="235" x2="502" y2="232" stroke="#906030" stroke-width="1"/>
+<text x="496" y="233" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="20" fill="#2a1808" font-weight="700">Fort Dodge</text>
+<text x="496" y="253" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#5a3818">End of 94-Mile Walk, 2018</text>
+</g>
+
+<!-- DES MOINES -->
+<g id="vis-des-moines">
+<circle cx="649" cy="394" r="12" fill="#f8f0dc" stroke="#806030" stroke-width="2.5"/>
+<circle cx="649" cy="394" r="5"  fill="#7a5020"/>
+<line x1="661" y1="383" x2="674" y2="360" stroke="#906030" stroke-width="1"/>
+<text x="678" y="358" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="20" fill="#2a1808" font-weight="700">Des Moines</text>
+<text x="678" y="378" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#5a3818">Start of 94-Mile Walk, 2018</text>
+<text x="678" y="396" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#7a5830" font-style="italic">Dakota Access Pipeline route</text>
+<text x="678" y="414" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#5a3818">Des Moines Mutual Aid</text>
+<text x="678" y="432" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#7a5830" font-style="italic">Toward Right Relationship with Native Peoples</text>
+<text x="678" y="450" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#5a3818">Paula Palmer presentations, 2019</text>
+</g>
+
+<!-- BEAR CREEK MEETING -->
+<g id="vis-bear-creek">
+<circle cx="539" cy="394" r="10" fill="#f8f0dc" stroke="#806030" stroke-width="2.5"/>
+<circle cx="539" cy="394" r="4"  fill="#7a5020"/>
+<line x1="529" y1="390" x2="510" y2="382" stroke="#906030" stroke-width="1"/>
+<text x="504" y="378" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="20" fill="#2a1808" font-weight="700">Bear Creek Meeting</text>
+<text x="504" y="399" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#5a3818">Earlham, Iowa</text>
+<text x="504" y="416" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#7a5830" font-style="italic">settler ancestors arrive 1840s</text>
+<text x="504" y="434" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#5a3818">Prairie Awakening</text>
+<text x="504" y="451" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#7a5830" font-style="italic">annual Indigenous celebration</text>
+</g>
+
+<!-- TAMA COUNTY -->
+<g id="vis-tama">
+<circle cx="831" cy="225" r="13" fill="#edf4ee" stroke="#3a7a50" stroke-width="2.5"/>
+<circle cx="831" cy="225" r="7"  fill="#3a7a50"/>
+<line x1="831" y1="238" x2="831" y2="248" stroke="#3a7a50" stroke-width="1.2"/>
+<text x="831" y="262" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="20" fill="#1a4028" font-weight="700">Tama County</text>
+<text x="831" y="279" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#3a7a50" font-style="italic">Meskwaki Settlement, 1857</text>
+<text x="831" y="295" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#2a6040" font-style="italic">Purchased back Iowa homeland</text>
+</g>
+
+<!-- SCATTERGOOD ANNOTATION BOX -->
+<g id="vis-scattergood">
+<line x1="1180" y1="362" x2="1302" y2="233" stroke="#806030" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.8"/>
+<rect x="1290" y="82" width="250" height="295" rx="6" fill="#f8f0dc" stroke="#806030" stroke-width="2.5"/>
+<text x="1415" y="106" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#2a1808" font-weight="700">Scattergood Friends School</text>
+<text x="1415" y="125" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#5a3818" font-style="italic">West Branch, Iowa  ·  Est. 1890</text>
+<line x1="1300" y1="134" x2="1530" y2="134" stroke="#806030" stroke-width="0.7" opacity="0.55"/>
+<text x="1302" y="152" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#3a2808" font-weight="700">Quaker boarding school</text>
+<text x="1302" y="168" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#3a2808">where many Iowa Quaker children</text>
+<text x="1302" y="183" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#3a2808">received their high school education</text>
+<text x="1302" y="202" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#3a2808" font-weight="700">Lodging for workers at the Hub</text>
+<text x="1302" y="219" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#3a2808">which includes Scattergood alumni</text>
+<line x1="1300" y1="228" x2="1530" y2="228" stroke="#806030" stroke-width="0.7" opacity="0.55"/>
+<text x="1302" y="246" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#3a2808" font-weight="700">Toward Right Relationship</text>
+<text x="1302" y="262" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#3a2808" font-style="italic">with Native Peoples, 2019</text>
+<text x="1302" y="278" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#3a2808">Paula Palmer workshops and film</text>
+<line x1="1300" y1="288" x2="1530" y2="288" stroke="#806030" stroke-width="0.7" opacity="0.55"/>
+<text x="1302" y="304" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#3a2808" font-weight="700">Grace Yellowhair Ceremony</text>
+<text x="1302" y="320" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#3a2808" font-style="italic">West Branch · July 2024</text>
+<line x1="1300" y1="330" x2="1530" y2="330" stroke="#806030" stroke-width="0.7" opacity="0.55"/>
+<text x="1302" y="347" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#3a2808" font-weight="700">Jeff Kisling, December 2025</text>
+<text x="1302" y="363" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#3a2808" font-style="italic">spoke to students about the Hub</text>
+</g>
+
+<!-- WEST BRANCH marker -->
+<g id="vis-west-branch">
+<circle cx="1180" cy="380" r="18" fill="#f8f0dc" stroke="#806030" stroke-width="3.5"/>
+<circle cx="1180" cy="380" r="9"  fill="#7a5020"/>
+<line x1="1180" y1="362" x2="1180" y2="336" stroke="#906030" stroke-width="1.3"/>
+<text x="1180" y="329" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="24" fill="#2a1808" font-weight="700">West Branch</text>
+</g>
+
+<!-- IOWA CITY -->
+<g id="vis-iowa-city">
+<circle cx="1004" cy="380" r="17" fill="#e8eef8" stroke="#3060a0" stroke-width="3.5"/>
+<circle cx="1004" cy="380" r="9" fill="#3060a0"/>
+<line x1="1004" y1="397" x2="1004" y2="428" stroke="#3060a0" stroke-width="1.5"/>
+<text x="1004" y="448" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="24" fill="#1a3060" font-weight="700">Iowa City</text>
+</g>
+
+<!-- GPAS HUB -->
+<g id="vis-gpas">
+<line x1="1004" y1="397" x2="1300" y2="465" stroke="#3a7a50" stroke-width="1.3" stroke-dasharray="5,4" opacity="0.7"/>
+<rect x="1290" y="457" width="225" height="122" rx="5" fill="#edf4ee" stroke="#3a7a50" stroke-width="2"/>
+<text x="1402" y="480" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#1a4028" font-weight="700">GPAS Urban Resilience Hub</text>
+<text x="1402" y="499" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#3a7a50" font-style="italic">Iowa City, Iowa  ·  Present Day</text>
+<line x1="1304" y1="508" x2="1501" y2="508" stroke="#3a7a50" stroke-width="0.6" opacity="0.5"/>
+<text x="1402" y="527" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#2a6040">Great Plains Action Society</text>
+<text x="1402" y="545" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#2a6040">Decolonial Repair Network</text>
+<text x="1402" y="563" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#3a7a50" font-style="italic">led by Sikowis Nobiss</text>
+</g>
+
+<!-- LEGEND -->
+<g transform="translate(20,706)">
+  <rect x="0" y="0" width="340" height="460" rx="5" fill="#e4ddc8" stroke="#b09850" stroke-width="1.8"/>
+  <text x="170" y="29" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="17" fill="#3a2808" font-weight="700" letter-spacing="2">LEGEND</text>
+  <line x1="16" y1="40" x2="324" y2="40" stroke="#b09850" stroke-width="0.9"/>
+  <circle cx="26" cy="66"  r="10" fill="#f8f0dc" stroke="#806030" stroke-width="2"/>
+  <circle cx="26" cy="66"  r="5"  fill="#7a5020"/>
+  <text x="47" y="72" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a2808">Quaker / Settler Site</text>
+  <circle cx="26" cy="104" r="10" fill="#edf4ee" stroke="#3a7a50" stroke-width="2"/>
+  <circle cx="26" cy="104" r="5"  fill="#3a7a50"/>
+  <text x="47" y="110" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a2808">Meskwaki Settlement</text>
+  <circle cx="26" cy="142" r="10" fill="#e8eef8" stroke="#3060a0" stroke-width="2"/>
+  <circle cx="26" cy="142" r="5"  fill="#3060a0"/>
+  <text x="47" y="148" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a2808">Iowa City  (walk endpoint)</text>
+  <polygon points="26,162 37,186 15,186" fill="#a04828" stroke="#c06030" stroke-width="0.9"/>
+  <text x="47" y="183" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a2808">Boarding School Site (30+)</text>
+  <line x1="16" y1="200" x2="324" y2="200" stroke="#c8be90" stroke-width="0.6"/>
+  <line x1="14" y1="224" x2="40" y2="224" stroke="#b03020" stroke-width="3.5" stroke-dasharray="8,4"/>
+  <polygon points="38,221 46,224 38,227" fill="#b03020"/>
+  <text x="56" y="230" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a2808">Path of Removal, 1836–1845</text>
+  <line x1="14" y1="258" x2="40" y2="258" stroke="#3060a0" stroke-width="3.5"/>
+  <polygon points="38,255 46,258 38,261" fill="#3060a0"/>
+  <text x="56" y="264" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a2808">Peace Walk, 1969</text>
+  <line x1="14" y1="292" x2="40" y2="292" stroke="#2a5820" stroke-width="3.5"/>
+  <polygon points="38,289 46,292 38,295" fill="#2a5820"/>
+  <text x="56" y="298" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a2808">Earth Walk, 2013</text>
+  <line x1="14" y1="326" x2="40" y2="326" stroke="#b07a10" stroke-width="3.5"/>
+  <polygon points="38,323 46,326 38,329" fill="#b07a10"/>
+  <text x="56" y="332" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a2808">94-Mile Walk, 2018</text>
+</g>
+
+<!-- DESCRIPTION BOX -->
+<g transform="translate(372,706)">
+  <rect x="0" y="0" width="1000" height="460" rx="5" fill="#e4ddc8" stroke="#b09850" stroke-width="1.8"/>
+  <text x="500" y="29" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="17" fill="#3a2808" font-weight="700">The Shadow Side of the Peace Testimony</text>
+  <line x1="18" y1="40" x2="982" y2="40" stroke="#b09850" stroke-width="0.9"/>
+  <text x="500" y="62" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#5a4018">The peace testimony taught at Scattergood was not false —</text>
+  <text x="500" y="80" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#5a4018">but it carried a shadow not part of our formation. The very land that formed us was</text>
+  <text x="500" y="98" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#5a4018">dispossessed through colonial and military violence, and Quakers were complicit.</text>
+  <line x1="18" y1="112" x2="982" y2="112" stroke="#c8be90" stroke-width="0.6"/>
+  <text x="22" y="134" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3060a0" font-weight="700">12-Mile Walk, 1969  —  Scattergood Friends School to Iowa City</text>
+  <text x="22" y="155" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#3a5070">We protested colonial violence in Vietnam while unknowingly crossing dispossessed Meskwaki land.</text>
+  <text x="22" y="173" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#3a5070">We walked without this map.</text>
+  <line x1="18" y1="188" x2="982" y2="188" stroke="#c8be90" stroke-width="0.6"/>
+  <text x="22" y="210" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#2a5820" font-weight="700">12-Mile Walk, 2013  —  Earth Walk</text>
+  <text x="22" y="230" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#3a5830">We walked from Scattergood to Iowa City to call attention to the environmental devastation of Mother Earth,</text>
+  <text x="22" y="248" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#3a5830">the day after a Climate Conference at Scattergood — supported in part by the Friends Committee on National Legislation (FCNL).</text>
+  <line x1="18" y1="263" x2="982" y2="263" stroke="#c8be90" stroke-width="0.6"/>
+  <text x="22" y="285" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#8a5c08" font-weight="700">94-Mile Walk, 2018  —  Des Moines to Fort Dodge</text>
+  <text x="22" y="306" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#6a4810">Along the Dakota Access Pipeline route. Native and non-native people walked together for 8 days,</text>
+  <text x="22" y="324" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#6a4810">sharing stories across difference. Made with full awareness of whose land lay beneath our feet.</text>
+  <line x1="18" y1="339" x2="982" y2="339" stroke="#c8be90" stroke-width="0.6"/>
+  <text x="22" y="357" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#1a4028" font-weight="700">Housing for workers at the Hub  ·  Present (2026)</text>
+  <text x="22" y="377" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#3a5840">Scattergood Friends School provides lodging for volunteers working at the GPAS Urban Resilience Hub,</text>
+  <text x="22" y="395" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#3a5840">connecting Quaker formation roots to present-day decolonial repair; some volunteers are Scattergood alumni.</text>
+  <line x1="18" y1="408" x2="982" y2="408" stroke="#c8be90" stroke-width="0.6"/>
+  <text x="500" y="427" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#6a5020" font-style="italic">Having this map is the essential first step toward active objection and decolonial repair</text>
+  <text x="500" y="445" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#8a6030" font-style="italic">activeobjection.substack.com</text>
+</g>
+
+<!-- COMPASS ROSE -->
+<rect x="1382" y="706" width="354" height="460" rx="5" fill="#e4ddc8" stroke="#b09850" stroke-width="1.8"/>
+<text x="1559" y="729" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="19" fill="#5a3c08" font-weight="700" letter-spacing="1">GENERATIVE CONTRADICTIONS</text>
+<text x="1559" y="747" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="13" fill="#8a7038" font-style="italic">in place of cardinal directions</text>
+<line x1="1398" y1="756" x2="1722" y2="756" stroke="#b09850" stroke-width="0.9"/>
+<g transform="translate(1559,961)">
+  <circle cx="0" cy="0" r="122" fill="#e8e2d2" stroke="#b09850" stroke-width="2"/>
+  <circle cx="0" cy="0" r="116" fill="none" stroke="#d4c898" stroke-width="0.8"/>
+  <line x1="0" y1="-116" x2="0" y2="116" stroke="#c8be90" stroke-width="1"/>
+  <line x1="-116" y1="0" x2="116" y2="0" stroke="#c8be90" stroke-width="1"/>
+  <circle cx="0" cy="0" r="36" fill="#dfd8c4" stroke="#a89050" stroke-width="1.5"/>
+  <text x="0" y="-5" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#5a4820">Structural</text>
+  <text x="0" y="11" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#5a4820">Paradoxes</text>
+  <polygon points="0,-136 -8,-122 8,-122" fill="#a07820"/>
+  <text x="0" y="-150" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#a07820" font-weight="700">N</text>
+  <text x="0" y="-78" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#5a3808" font-weight="700">The Inner Light</text>
+  <text x="0" y="-61" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#7a5c18">that of God in every person</text>
+  <polygon points="0,136 -8,122 8,122" fill="#903020"/>
+  <text x="0" y="152" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#903020" font-weight="700">S</text>
+  <text x="0" y="60" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="15" fill="#7a1808" font-weight="700">Cultural Erasure</text>
+  <text x="0" y="77" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#7a2818">boarding schools denied the</text>
+  <text x="0" y="92" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#7a2818">Inner Light in children</text>
+  <polygon points="136,0 122,-8 122,8" fill="#3a7050"/>
+  <text x="152" y="5" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#3a7050" font-weight="700">E</text>
+  <text x="44" y="-13" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#1a4028" font-weight="700">The Peace</text>
+  <text x="44" y="5" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#1a4028" font-weight="700">Testimony</text>
+  <text x="44" y="21" text-anchor="start" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#2a5838">refusal of war</text>
+  <polygon points="-136,0 -122,-8 -122,8" fill="#704028"/>
+  <text x="-152" y="5" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="16" fill="#704028" font-weight="700">W</text>
+  <text x="-44" y="-13" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#502010" font-weight="700">Military</text>
+  <text x="-44" y="5" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="14" fill="#502010" font-weight="700">Settlement</text>
+  <text x="-44" y="21" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#6a3820">land secured by violence</text>
+</g>
+
+<!-- FOOTNOTE -->
+<text x="875" y="1193" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="12" fill="#8a7848" font-style="italic">Stylized historical map — geographic proportions approximate  ·  Meskwaki Treaty 1842  ·  Quaker Boarding Schools 1830s–1900s  ·  Grant Peace Policy 1869–1882</text>
+
+<!-- ══ HIT TARGETS (transparent, on top, catch clicks) ══ -->
+<g id="hitLayer">
+  <!-- Location markers -->
+  <circle class="hit-target" data-cat="solidarity" cx="552" cy="235" r="44" onclick="showPanel('fort-dodge')" id="hit-fort-dodge"/>
+  <circle class="hit-target" data-cat="solidarity quaker" cx="649" cy="394" r="38" onclick="showPanel('des-moines')" id="hit-des-moines"/>
+  <circle class="hit-target" data-cat="quaker indigenous" cx="539" cy="394" r="36" onclick="showPanel('bear-creek')" id="hit-bear-creek"/>
+  <circle class="hit-target" data-cat="indigenous" cx="831" cy="225" r="42" onclick="showPanel('tama')" id="hit-tama"/>
+  <circle class="hit-target" data-cat="quaker solidarity" cx="1180" cy="380" r="48" onclick="showPanel('scattergood')" id="hit-scattergood"/>
+  <circle class="hit-target" data-cat="indigenous solidarity" cx="1004" cy="380" r="48" onclick="showPanel('iowa-city')" id="hit-iowa-city"/>
+  <circle class="hit-target" data-cat="quaker removal" cx="52" cy="408" r="40" onclick="showPanel('iowa-home')" id="hit-iowa-home"/>
+  <!-- Paths -->
+  <path class="path-hit" data-cat="removal indigenous" d="M 580,506 C 550,556 478,570 400,626 C 380,638 358,660 340,690" onclick="showPanel('removal')" id="hit-removal"/>
+  <path class="path-hit" data-cat="solidarity" d="M 649,394 C 622,352 588,284 554,240" onclick="showPanel('walk-94')" id="hit-walk94"/>
+  <path class="path-hit" data-cat="quaker solidarity" d="M 1162,380 L 1021,380" onclick="showPanel('walk-12')" id="hit-walk12"/>
+</g>
+
+<!-- Pulse ring layer (injected by JS for filter highlights) -->
+<g id="pulseLayer" pointer-events="none"></g>
+
+</svg>
+</div><!-- end map-wrap -->
+
+<!-- ════════════════════ INFO PANEL ════════════════════ -->
+<aside class="info-panel" id="infoPanel">
+  <div class="panel-scroll" id="panelScroll">
+    <div class="panel-header">
+      <div class="panel-stripe" id="panelStripe"></div>
+      <button class="panel-close" onclick="closePanel()" aria-label="Close">✕</button>
+      <div class="panel-title" id="panelTitle"></div>
+      <div class="panel-subtitle" id="panelSubtitle"></div>
+      <div class="panel-tags" id="panelTags"></div>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+  <div class="panel-nav" id="panelNav"></div>
+</aside>
+
+</div><!-- end main-layout -->
+</div><!-- end page -->
+
+<script>
+/* ══════════════════════════════════════════════
+   PANEL DATA
+══════════════════════════════════════════════ */
+const ORDER = ['fort-dodge','des-moines','bear-creek','tama','scattergood','iowa-city','iowa-home','removal','walk-94','walk-12'];
+
+const PANELS = {
+  'fort-dodge': {
+    title: 'Fort Dodge',
+    subtitle: 'North-Central Iowa',
+    color: '#b07a10',
+    tags: ['solidarity'],
+    sections: [
+      { h: '94-Mile Walk — Northern Terminus · 2018',
+        p: ['Fort Dodge was the northern endpoint of the First Nation-Farmer Climate Unity March, a journey of 94 miles along the route of the Dakota Access Pipeline through central Iowa.',
+            'Native and non-native people walked together for eight days, sharing stories across difference — about climate, land, agriculture, and sovereignty. The walk reached Fort Dodge on September 8, 2018.',
+            'Relationships forged during those eight days have continued to generate collaboration on many fronts ever since.'] }
+    ]
+  },
+  'des-moines': {
+    title: 'Des Moines',
+    subtitle: 'Capital City of Iowa',
+    color: '#7a5020',
+    tags: ['solidarity','quaker'],
+    sections: [
+      { h: 'Start of the 94-Mile Walk · 2018',
+        p: ['Des Moines was the southern starting point of the First Nation-Farmer Climate Unity March. Participants walked the Dakota Access Pipeline route north through Boone and Webster counties to Fort Dodge — 94 miles in eight days.'] },
+      { h: 'Des Moines Mutual Aid',
+        p: ['Des Moines has been a center of mutual aid organizing, rooted in the principle of community members caring for one another outside the structures of the market or the state.'] },
+      { h: 'Toward Right Relationship with Native Peoples · 2019',
+        p: ['Quaker minister Paula Palmer brought her ministry "Toward Right Relationship with Native Peoples" to Des Moines in 2019, offering presentations and workshops for Iowa Quakers and allies.',
+            'The ministry invites Quakers to honestly reckon with their historical role in Native dispossession — including the Quaker administration of Indigenous boarding schools under Grant\'s Peace Policy.'] }
+    ]
+  },
+  'bear-creek': {
+    title: 'Bear Creek Meeting',
+    subtitle: 'Earlham, Iowa · Madison County',
+    color: '#7a5020',
+    tags: ['quaker','indigenous'],
+    sections: [
+      { h: 'Quaker Meeting · Est. 1840s',
+        p: ['Bear Creek Friends Meeting was established by Quaker settlers who arrived in Madison County in the 1840s — in the same years the Meskwaki were being forcibly removed from Iowa under the Treaty of 1842.',
+            'The land the Meeting sits on was Meskwaki territory within living memory of the first Quaker settlers. That simultaneity — removal and settler arrival — is a formative fact not yet fully reckoned with.'] },
+      { h: 'Prairie Awakening',
+        p: ['Prairie Awakening is an annual Indigenous celebration held in the Earlham area, bringing together Indigenous community members and allies in relationship with the land and with one another.'] }
+    ]
+  },
+  'tama': {
+    title: 'Tama County',
+    subtitle: 'Meskwaki Settlement · Est. 1857',
+    color: '#3a7a50',
+    tags: ['indigenous'],
+    sections: [
+      { h: 'Removed — and Returned',
+        p: ['In 1842 the Meskwaki were removed from Iowa to Kansas under federal treaty. But they refused to stay removed. Beginning in 1856, they used their own treaty annuity money to purchase land in Tama County — returning to their Iowa homeland.',
+            'This is one of the only instances of an Indigenous nation purchasing back its original territory. It is an act of extraordinary persistence against every expectation of colonial erasure.'] },
+      { h: 'A Sovereign Nation Today',
+        p: ['The Meskwaki Settlement today encompasses approximately 7,000 acres in Tama County and is home to roughly 1,400 enrolled members. The Meskwaki Nation governs itself under a tribal council.',
+            'The annual Meskwaki Powwow, held each August, is one of the largest Indigenous powwows in the Midwest.'] },
+      { h: 'The Map\'s Center',
+        p: ['The Meskwaki story is the spiritual center of this map. Their persistence — their refusal to disappear — stands in generative contradiction to every Quaker narrative of Iowa that omits them.'] }
+    ]
+  },
+  'scattergood': {
+    title: 'Scattergood Friends School',
+    subtitle: 'West Branch, Iowa · Est. 1890',
+    color: '#7a5020',
+    tags: ['quaker','solidarity'],
+    sections: [
+      { h: 'A Century of Quaker Formation',
+        p: ['Scattergood Friends School has educated Iowa Quaker children and others in Quaker values for over 130 years. Located near the Hoover National Historic Site in West Branch, it has formed generations of Iowa Friends.',
+            'Many of the Quakers who have engaged in solidarity work across Iowa — including participants in the 12-Mile Walk of 1969 and the 94-Mile Walk of 2018 — received their Quaker formation here.'] },
+      { h: 'Toward Right Relationship · 2019',
+        p: ['In 2019, Quaker minister Paula Palmer brought her ministry "Toward Right Relationship with Native Peoples" to Scattergood. A film on Quaker Indian Boarding Schools was shown, confronting the school\'s community with the history of Quaker complicity in cultural erasure.',
+            'The film asked a hard question: how did the same tradition that formed Scattergood also administer schools designed to eliminate Indigenous culture and identity?'] },
+      { h: 'Housing for Hub Workers · 2026',
+        p: ['In 2026, Scattergood serves as lodging for volunteers working at the GPAS Urban Resilience Hub in Iowa City. This connection — between the school that formed Iowa Quakers and the present-day decolonial repair work of the Great Plains Action Society — is exactly the kind of accountability this map is meant to make possible.'] },
+      { h: 'Grace Yellowhair Ceremony · July 2024',
+        p: ['A ceremony for Grace Yellowhair was held at West Branch in July 2024, bringing Indigenous ceremony to the grounds of Scattergood Friends School — another marker of the deepening relationship between this Quaker institution and Indigenous-led healing and memorial work.'] },
+      { h: 'Jeff Kisling Speaks to Students · December 2025',
+        p: ['In December 2025, Jeff Kisling spoke to Scattergood students about the GPAS Urban Resilience Hub in Iowa City — bringing the story of what is being built in the present day back to the school where his own formation in Quaker values began. The circle between Scattergood and the Hub is not abstract; it runs through people.'] }
+    ]
+  },
+  'iowa-city': {
+    title: 'Iowa City',
+    subtitle: 'Eastern Iowa',
+    color: '#3060a0',
+    tags: ['indigenous','solidarity'],
+    sections: [
+      { h: 'GPAS Urban Resilience Hub · Present Day',
+        p: ['The Great Plains Action Society (GPAS), led by Sikowis Nobiss, has established an Urban Resilience Hub on a newly acquired one-acre site in downtown Iowa City.',
+            'The Decolonial Repair Network (DRN), created by Sikowis Nobiss and Eric Anglada, supports GPAS and facilitates the relationship between Indigenous-led organizing and allied communities including Quakers.'] },
+      { h: '12-Mile Walk Endpoint · 1969',
+        p: ['Iowa City also marks the destination of the 12-Mile Walk of 1969, when Scattergood students walked from West Branch to Iowa City to protest U.S. military action in Vietnam.',
+            'That walk expressed the Quaker peace testimony in embodied form — but it crossed Meskwaki homeland without any awareness of that history.'] },
+      { h: 'Walking Without the Map',
+        p: ['The 1969 walk is the origin story of this map. Quakers can hold a peace testimony and still be blind to the dispossession beneath their feet. Iowa City, where that walk ended and where the Resilience Hub now stands, holds both the blindness and the possibility of a different way forward.'] }
+    ]
+  },
+  'iowa-home': {
+    title: 'Iowa Home / Great Nemaha',
+    subtitle: 'Nebraska–Kansas Border (representative location)',
+    color: '#a04828',
+    tags: ['quaker','removal'],
+    sections: [
+      { h: 'Quaker-Run Boarding School',
+        p: ['After the Ioway (Báxoje) were removed to the Great Nemaha Agency on the Nebraska–Kansas border, Quakers established the "Iowa Home" school there for Ioway and Sauk children.',
+            'It was one of more than 30 Quaker-run boarding schools across the region — institutions built with the genuine belief that they were helping, while systematically erasing Indigenous language, ceremony, and identity.'] },
+      { h: 'Grant\'s Peace Policy · 1869–1882',
+        p: ['Under President Grant\'s Peace Policy, Quakers were given administrative responsibility over Indigenous affairs across a significant portion of the Great Plains. Iowa Quakers administered several agencies.',
+            'They believed they were bringing education and civilization. They were participating in cultural genocide. This is the "Inner Light" contradiction at the heart of this map: if there is that of God in every person, how did Quakers run schools designed to tell children their sacred ways were wrong?'] }
+    ]
+  },
+  'removal': {
+    title: 'Path of Removal',
+    subtitle: 'Ioway & Meskwaki · 1836–1845',
+    color: '#b03020',
+    tags: ['removal','indigenous'],
+    sections: [
+      { h: 'Two Nations, Two Removals',
+        p: ['This path represents two distinct forced removals from Iowa. The Ioway (Báxoje) ceded their remaining Iowa lands around 1836 and were relocated to the Great Nemaha Agency on the Nebraska–Kansas border.',
+            'The Meskwaki were removed under the Treaty of 1842, forced from their Iowa homeland to Kansas over the years 1842–1845.'] },
+      { h: 'The Land Settlers Farmed',
+        p: ['Quaker settlers arrived in Iowa in the 1840s — in the same years the Meskwaki were being removed. Bear Creek Meeting was established on land that had been Meskwaki territory just years before.',
+            'The settler arrival and the forced removal were not separate stories. They were the same story, told from two different positions.'] },
+      { h: 'The Meskwaki Return',
+        p: ['Unlike most removed nations, the Meskwaki refused to permanently leave. Beginning in 1856, they purchased land in Tama County with their own money, returning to their homeland. Today the Meskwaki Settlement exists as a sovereign nation in central Iowa — a living refutation of the colonial narrative that Indigenous peoples disappear.'] }
+    ]
+  },
+  'walk-94': {
+    title: '94-Mile Walk',
+    subtitle: 'Des Moines to Fort Dodge · September 2018',
+    color: '#b07a10',
+    tags: ['solidarity'],
+    sections: [
+      { h: 'First Nation-Farmer Climate Unity March',
+        p: ['In September 2018, a small group of Native and non-native people walked 94 miles from Des Moines to Fort Dodge, following the route of the Dakota Access Pipeline through central Iowa.',
+            'The purpose was to spend eight days walking together and sharing stories across difference — about climate, land, agriculture, sovereignty, and relationship.'] },
+      { h: 'Stories Across Difference',
+        p: ['This walk worked. Relationships built during those eight days have continued to generate collaboration on various projects — from climate activism to mutual aid to decolonial repair. The walk was made with full awareness of whose land lay beneath the participants\' feet.'] },
+      { h: 'The Dakota Access Pipeline',
+        p: ['The pipeline cuts through Iowa farmland and under waterways on its way south. Iowa landowners and Native sovereignty advocates were — and remain — aligned in opposition to the pipeline\'s impacts and the corporate interests behind it.'] }
+    ]
+  },
+  'walk-12': {
+    title: '12-Mile Walk',
+    subtitle: 'Scattergood to Iowa City · 1969',
+    color: '#3060a0',
+    tags: ['quaker','solidarity'],
+    sections: [
+      { h: 'Walking Against War · 1969',
+        p: ['In 1969, students at Scattergood Friends School walked 12 miles from West Branch to Iowa City to protest U.S. military involvement in Vietnam. The walk put Quaker bodies behind the peace testimony.'] },
+      { h: 'Walking on Meskwaki Land',
+        p: ['The students who walked did not know they were crossing land from which the Meskwaki had been removed just over a century before. The Iowa they walked through was shaped by a colonial dispossession that their Quaker education had not prepared them to see.',
+            'They walked without this map.'] },
+      { h: 'The Map\'s Origin Story',
+        p: ['This walk — its courage and its blindness together — is the origin of this map\'s central question: what does it mean to hold a peace testimony while walking on stolen land? Having the map is the necessary first step toward an honest answer.'] },
+      { h: 'Earth Walk · 2013',
+        p: ['In 2013, a second walk was made on the same route — Scattergood to Iowa City — this time to call attention to the environmental devastation of Mother Earth.',
+            'The walk took place the day after a Climate Conference at Scattergood supported in part by the Friends Committee on National Legislation (FCNL). The same 12 miles. A different century\'s crisis.'] }
+    ]
+  }
+};
+
+/* ══════════════════════════════════════════════
+   PANEL MANAGEMENT
+══════════════════════════════════════════════ */
+let currentId = null;
+
+const TAG_LABELS = {
+  indigenous: 'Indigenous History',
+  quaker:     'Quaker History',
+  solidarity: 'Active Solidarity',
+  removal:    'Forced Removal'
+};
+
+function showPanel(id) {
+  const data = PANELS[id];
+  if (!data) return;
+  currentId = id;
+
+  // Color stripe
+  document.getElementById('panelStripe').style.background = data.color;
+
+  // Title / subtitle
+  document.getElementById('panelTitle').textContent = data.title;
+  document.getElementById('panelSubtitle').textContent = data.subtitle;
+
+  // Tags
+  const tagsEl = document.getElementById('panelTags');
+  tagsEl.innerHTML = data.tags.map(t =>
+    `<span class="tag tag-${t}">${TAG_LABELS[t]}</span>`
+  ).join('');
+
+  // Body sections
+  const body = document.getElementById('panelBody');
+  body.innerHTML = data.sections.map(s => `
+    <div class="panel-section">
+      <h3>${s.h}</h3>
+      ${s.p.map(p => `<p>${p}</p>`).join('')}
+    </div>`
+  ).join('');
+
+  // Prev / next nav
+  const idx = ORDER.indexOf(id);
+  const prevId = idx > 0 ? ORDER[idx - 1] : null;
+  const nextId = idx < ORDER.length - 1 ? ORDER[idx + 1] : null;
+  document.getElementById('panelNav').innerHTML = `
+    ${prevId ? `<button class="panel-nav-btn" onclick="showPanel('${prevId}')">← ${PANELS[prevId].title}</button>` : '<span></span>'}
+    ${nextId ? `<button class="panel-nav-btn" onclick="showPanel('${nextId}')">${PANELS[nextId].title} →</button>` : '<span></span>'}
+  `;
+
+  // Open panel
+  document.getElementById('infoPanel').classList.add('open');
+  document.getElementById('panelScroll').scrollTop = 0;
+}
+
+function closePanel() {
+  document.getElementById('infoPanel').classList.remove('open');
+  currentId = null;
+}
+
+// Close on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+/* ══════════════════════════════════════════════
+   CATEGORY FILTER
+══════════════════════════════════════════════ */
+const HIT_DEFS = [
+  { id: 'hit-fort-dodge',  cat: ['solidarity'] },
+  { id: 'hit-des-moines',  cat: ['solidarity','quaker'] },
+  { id: 'hit-bear-creek',  cat: ['quaker','indigenous'] },
+  { id: 'hit-tama',        cat: ['indigenous'] },
+  { id: 'hit-scattergood', cat: ['quaker','solidarity'] },
+  { id: 'hit-iowa-city',   cat: ['indigenous','solidarity'] },
+  { id: 'hit-iowa-home',   cat: ['quaker','removal'] },
+  { id: 'hit-removal',     cat: ['removal','indigenous'] },
+  { id: 'hit-walk94',      cat: ['solidarity'] },
+  { id: 'hit-walk12',      cat: ['quaker','solidarity'] }
+];
+
+// Pulse center coords for each marker
+const PULSE_COORDS = {
+  'hit-fort-dodge':  { cx: 552, cy: 235, color: '#b07a10' },
+  'hit-des-moines':  { cx: 649, cy: 394, color: '#7a5020' },
+  'hit-bear-creek':  { cx: 539, cy: 394, color: '#7a5020' },
+  'hit-tama':        { cx: 831, cy: 225, color: '#3a7a50' },
+  'hit-scattergood': { cx: 1180, cy: 380, color: '#7a5020' },
+  'hit-iowa-city':   { cx: 1004, cy: 380, color: '#3060a0' },
+  'hit-iowa-home':   { cx: 52, cy: 408, color: '#a04828' },
+  'hit-removal':     { cx: 460, cy: 560, color: '#b03020' },
+  'hit-walk94':      { cx: 600, cy: 315, color: '#b07a10' },
+  'hit-walk12':      { cx: 1091, cy: 380, color: '#3060a0' }
+};
+
+let activeFilter = 'all';
+
+function setFilter(cat) {
+  activeFilter = cat;
+  const pulseLayer = document.getElementById('pulseLayer');
+  pulseLayer.innerHTML = '';
+
+  HIT_DEFS.forEach(def => {
+    const el = document.getElementById(def.id);
+    if (!el) return;
+    const matches = cat === 'all' || def.cat.includes(cat);
+    el.classList.toggle('dim', !matches);
+
+    if (cat !== 'all' && matches) {
+      const coords = PULSE_COORDS[def.id];
+      if (coords) {
+        // Add two offset pulse rings for continuous effect
+        [0, 0.9].forEach(delay => {
+          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          ring.setAttribute('cx', coords.cx);
+          ring.setAttribute('cy', coords.cy);
+          ring.setAttribute('r', 18);
+          ring.setAttribute('fill', 'none');
+          ring.setAttribute('stroke', coords.color);
+          ring.setAttribute('stroke-width', '2.5');
+          ring.setAttribute('opacity', '0.75');
+          ring.classList.add('pulse-ring');
+          ring.style.animationDelay = delay + 's';
+          pulseLayer.appendChild(ring);
+        });
+      }
+    }
+  });
+
+  // Update filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === cat);
+  });
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => setFilter(btn.dataset.cat));
+});
+
+/* ══════════════════════════════════════════════
+   ZOOM / PAN
+══════════════════════════════════════════════ */
+const svg = document.getElementById('mainMap');
+const ORIG = { x: 0, y: 0, w: 1750, h: 1220 };
+let vb = { ...ORIG };
+
+function applyVB() {
+  svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+}
+
+function svgPt(clientX, clientY) {
+  const rect = svg.getBoundingClientRect();
+  return {
+    x: vb.x + (clientX - rect.left) / rect.width  * vb.w,
+    y: vb.y + (clientY - rect.top)  / rect.height * vb.h
+  };
+}
+
+function zoomAround(factor, cx, cy) {
+  // Clamp factor so we don't zoom too far in or out
+  const newW = vb.w * factor;
+  if (newW < 200 || newW > 4800) return;
+  vb.x = cx - (cx - vb.x) * factor;
+  vb.y = cy - (cy - vb.y) * factor;
+  vb.w *= factor;
+  vb.h *= factor;
+  applyVB();
+}
+
+// Scroll-to-zoom
+const mapWrap = document.getElementById('mapWrap');
+mapWrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY > 0 ? 1.12 : 0.89;
+  const pt = svgPt(e.clientX, e.clientY);
+  zoomAround(factor, pt.x, pt.y);
+}, { passive: false });
+
+// Drag-to-pan
+let drag = null;
+mapWrap.addEventListener('pointerdown', e => {
+  if (e.target.classList.contains('hit-target') ||
+      e.target.classList.contains('path-hit')) return;
+  drag = { x: e.clientX, y: e.clientY, vbx: vb.x, vby: vb.y };
+  mapWrap.classList.add('panning');
+  mapWrap.setPointerCapture(e.pointerId);
+});
+mapWrap.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const rect = svg.getBoundingClientRect();
+  const dx = (e.clientX - drag.x) / rect.width  * vb.w;
+  const dy = (e.clientY - drag.y) / rect.height * vb.h;
+  vb.x = drag.vbx - dx;
+  vb.y = drag.vby - dy;
+  applyVB();
+});
+mapWrap.addEventListener('pointerup',   () => { drag = null; mapWrap.classList.remove('panning'); });
+mapWrap.addEventListener('pointercancel',() => { drag = null; mapWrap.classList.remove('panning'); });
+
+// Touch pinch-to-zoom
+let touches = [];
+mapWrap.addEventListener('touchstart', e => { touches = Array.from(e.touches); }, { passive: true });
+mapWrap.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && touches.length === 2) {
+    e.preventDefault();
+    const prev = Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+    const curr = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+    const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    const pt = svgPt(midX, midY);
+    zoomAround(prev / curr, pt.x, pt.y);
+    touches = Array.from(e.touches);
+  }
+}, { passive: false });
+
+// Zoom buttons
+document.getElementById('btnZoomIn').addEventListener('click', () => {
+  zoomAround(0.75, vb.x + vb.w / 2, vb.y + vb.h / 2);
+});
+document.getElementById('btnZoomOut').addEventListener('click', () => {
+  zoomAround(1.33, vb.x + vb.w / 2, vb.y + vb.h / 2);
+});
+document.getElementById('btnZoomReset').addEventListener('click', () => {
+  vb = { ...ORIG };
+  applyVB();
+});
+</script>
+</body>
+</html>
