@@ -25,7 +25,9 @@ h1 { font-size: clamp(1.4rem, 2vw, 2.1rem); line-height: 1.1; color: #3a2808; le
   border: 1.5px solid #b09850; background: #f4ede0; color: #4a2c06; cursor: pointer; white-space: nowrap; }
 .zoom-btn { border-radius: 6px; }
 button:hover { background: #e8d8b0; }
-.filter-btn.active { background: #7a5818; color: #fff; border-color: #5a3c08; }
+.filter-btn { font-size: clamp(.8rem, 1.2vw, 1.5rem); font-weight: 700; padding: .55em .56em; background: #fff; color: #1a0e02; border: 2.5px solid #2e1c04; }
+.filter-btn:hover { background: #ffe9a8; }
+.filter-btn.active { background: #2e1c04; color: #fff; border-color: #2e1c04; }
 button:focus-visible, .click:focus-visible { outline: 3px solid #3060a0; outline-offset: 1px; }
 
 .side { display: flex; flex-direction: column; gap: var(--g); min-height: 0; }
