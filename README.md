@@ -15,7 +15,7 @@ The map grew out of the **12-Mile Walk of 1969**. Students from Scattergood Frie
 
 | Action | What happens |
 | --- | --- |
-| Click a marker or path | Opens a side panel with the history of that place |
+| Click a marker, box or path | Opens a panel below the map with the history of that place |
 | Prev / Next | Steps through the panels in order |
 | Filter buttons | Highlight one theme: Indigenous History, Quaker History, Active Solidarity, or Removals |
 | Scroll wheel, pinch, or + / − | Zoom |
@@ -25,7 +25,7 @@ The map grew out of the **12-Mile Walk of 1969**. Students from Scattergood Frie
 
 **Places**
 
-- **Tama County / Meskwaki Settlement.** The Meskwaki were removed to Kansas in 1842–1845. Starting in 1856 they bought back land in Tama County, which is now a sovereign Meskwaki Nation.
+- **Tama County / Meskwaki Settlement.** The Meskwaki were removed to Kansas in 1842–1845. Starting in 1857 they bought back land in Tama County, which is now a sovereign Meskwaki Nation.
 - **Iowa Home / Great Nemaha Agency** (on the Nebraska–Kansas border). The Ioway were removed here around 1836. Quakers later ran a boarding school at the agency.
 - **Scattergood Friends School, West Branch** (est. 1890). The starting point of the 12-Mile Walk. Paula Palmer led workshops here in 2019, and the school now provides lodging for volunteers at the Hub.
 - **Iowa City.** Home of the Great Plains Action Society's Urban Resilience Hub, which the Decolonial Repair Network supports.
@@ -38,6 +38,7 @@ The map grew out of the **12-Mile Walk of 1969**. Students from Scattergood Frie
 - **Path of Removal** (red dashed line): the forced removal of the Ioway and Meskwaki, 1836–1845.
 - **94-Mile Walk** (gold): the 2018 First Nation–Farmer Climate Unity March from Des Moines to Fort Dodge, along the route of the Dakota Access Pipeline.
 - **12-Mile Walk** (blue): Scattergood students walking to Iowa City in 1969.
+- **Earth Walk** (green): the 2013 walk on the same route, to call attention to environmental devastation.
 
 ## Repository contents
 
@@ -52,8 +53,9 @@ The map grew out of the **12-Mile Walk of 1969**. Students from Scattergood Frie
 
 Everything is in `index.html`, so a text editor is all you need.
 
-- The SVG uses `viewBox="0 0 1600 1140"`. Coordinates for every location and path are listed in `project_missing_map.md`.
-- The text for each side panel is stored in the `<script>` block, starting around line 490. Each location has a `title`, a subtitle, and two to four sections.
+- The map SVG uses `viewBox="22 22 1280 684"`. Coordinates are in the SVG itself; those in `project_missing_map.md` are for an earlier layout.
+- The legend, the contradictions compass, the Scattergood and Hub boxes, and the main text are HTML around the map. Their text size adjusts to the window.
+- The text for each panel is stored in the `<script>` block, starting around line 280. Each location has a `title`, a subtitle, and one or more sections.
 - When you change the map, also update `Missing Map Interactive.html`, or replace it with a copy of `index.html`, so the two files stay the same.
 
 ## Author
