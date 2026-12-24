@@ -24,6 +24,9 @@ h1 { font-size: clamp(1.4rem, 2vw, 2.1rem); line-height: 1.1; color: #3a2808; le
   font: 600 clamp(.82rem, 1.05vw, 1.1rem)/1.2 inherit; font-family: inherit; padding: .4em .8em; border-radius: 20px;
   border: 1.5px solid #b09850; background: #f4ede0; color: #4a2c06; cursor: pointer; white-space: nowrap; }
 .zoom-btn { border-radius: 6px; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .13em; }
+a:hover { background: #ffe9a8; text-decoration-thickness: 2px; } svg a text { text-decoration: underline; } svg a:hover text { fill: #1a3060; }
+a:focus-visible { outline: 3px solid #3060a0; }
 button:hover { background: #e8d8b0; }
 .filter-btn { font-size: clamp(.8rem, 1.2vw, 1.5rem); font-weight: 700; padding: .55em .56em; background: #fff; color: #1a0e02; border: 2.5px solid #2e1c04; }
 .filter-btn:hover { background: #ffe9a8; }
@@ -61,6 +64,7 @@ button:focus-visible, .click:focus-visible { outline: 3px solid #3060a0; outline
 #compassText[hidden] { display: none; } #compassText b { display: block; }
 @keyframes popIn { from { transform: var(--at) scale(.6); opacity: 0; } to { transform: var(--at) scale(1); opacity: 1; } }
 #compassText.show { transform: var(--at); animation: popIn .3s ease-out; }
+#compassText a { pointer-events: auto; }
 .big-wrap .pt.on .name { visibility: hidden; }
 
 .map-wrap { grid-area: m; position: relative; overflow: hidden; min-width: 0; min-height: 0; cursor: grab; border: 1.5px solid #b09850; border-radius: 6px; background: #cec8b0; }
@@ -122,7 +126,7 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
 <!-- LEFT COLUMN -->
 <div class="side left">
   <section class="card fit"><div class="fit-in">
-    <h2>Legend</h2><ul class="legend"><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#f8f0dc" stroke="#806030" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#7a5020"/></svg><span>Quaker / Settler Site</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#edf4ee" stroke="#3a7a50" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#3a7a50"/></svg><span>Meskwaki Settlement</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#e8eef8" stroke="#3060a0" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#3060a0"/></svg><span>Iowa City (walk endpoint)</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><polygon points="17,1 29,23 5,23" fill="#a04828"/></svg><span>Boarding School Site (30+)</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#b03020" stroke-width="4" stroke-dasharray="7,4"/><polygon points="23,5 34,12 23,19" fill="#b03020"/></svg><span>Path of Removal, 1836–1845</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#3060a0" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#3060a0"/></svg><span>Peace Walk, 1969</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#2a5820" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#2a5820"/></svg><span>Earth Walk, 2013</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#b07a10" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#b07a10"/></svg><span>94-Mile Walk, 2018</span></li></ul>
+    <h2>Legend</h2><ul class="legend"><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#f8f0dc" stroke="#806030" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#7a5020"/></svg><span>Quaker / Settler Site</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#edf4ee" stroke="#3a7a50" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#3a7a50"/></svg><span><a href="https://www.meskwaki.org/" target="_blank" rel="noopener">Meskwaki Settlement</a></span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#e8eef8" stroke="#3060a0" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#3060a0"/></svg><span>Iowa City (walk endpoint)</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><polygon points="17,1 29,23 5,23" fill="#a04828"/></svg><span><a href="https://www.friendsjournal.org/quaker-indian-boarding-schools/" target="_blank" rel="noopener">Boarding School Site (30+)</a></span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#b03020" stroke-width="4" stroke-dasharray="7,4"/><polygon points="23,5 34,12 23,19" fill="#b03020"/></svg><span><a href="https://treaties.okstate.edu/treaties/treaty-with-the-sauk-and-foxes-1842-0546" target="_blank" rel="noopener">Path of Removal, 1836–1845</a></span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#3060a0" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#3060a0"/></svg><span><a href="https://jeffkisling.com/2017/11/07/scattergood-journal-peace-walk-1969/" target="_blank" rel="noopener">Peace Walk, 1969</a></span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#2a5820" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#2a5820"/></svg><span><a href="https://jeffkisling.com/2018/06/07/marches-for-peace-and-our-environment/" target="_blank" rel="noopener">Earth Walk, 2013</a></span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#b07a10" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#b07a10"/></svg><span><a href="https://firstnationfarmer.com/" target="_blank" rel="noopener">94-Mile Walk, 2018</a></span></li></ul>
   </div></section>
   <section class="card compass-card" id="compassCard" title="Click to open the large compass"><div class="compass-in">
     <h2>Generative Contradictions</h2>
@@ -171,8 +175,8 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
 <polygon points="127,60 1258,60 1258,608 255,608" fill="url(#iowafill)" stroke="#806030" stroke-width="4"/>
 <text x="1070" y="575" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="34" fill="#a89a70" font-style="italic" letter-spacing="14">I O W A</text>
 <!-- TOP ANNOTATIONS -->
-<text x="690" y="89" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="21" fill="#5a4018" font-style="italic">Grant "Peace Policy" — Quaker administrative jurisdiction over Indigenous affairs, 1869–1882</text>
-<text x="690" y="114" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="21" fill="#8a3818" font-style="italic">▲ Quaker-run boarding school sites — 30+ across the region (representative locations shown)</text>
+<a href="https://www.cambridge.org/core/journals/religion-and-american-culture/article/abs/if-a-war-it-may-be-called-the-peace-policy-with-american-indians/DAA3E2CEE2F369992350AF7AD3B6E275" target="_blank" rel="noopener"><text x="690" y="89" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="21" fill="#5a4018" font-style="italic">Grant "Peace Policy" — Quaker administrative jurisdiction over Indigenous affairs, 1869–1882</text></a>
+<a href="https://www.friendsjournal.org/quaker-indian-boarding-schools/" target="_blank" rel="noopener"><text x="690" y="114" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="21" fill="#8a3818" font-style="italic">▲ Quaker-run boarding school sites — 30+ across the region (representative locations shown)</text></a>
 <text x="680" y="160" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="28" fill="#8f8258" font-style="italic" letter-spacing="6">MESKWAKI AND SAUK GROUND</text>
 <text x="670" y="186" text-anchor="middle" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="19" fill="#7d7148">thousands of years of Indigenous stewardship, prairie burning, and seasonal movement</text>
 <!-- BOARDING SCHOOL MARKERS -->
@@ -213,7 +217,7 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
 <circle cx="539" cy="394" r="12" fill="#f8f0dc" stroke="#806030" stroke-width="2.5"/><circle cx="539" cy="394" r="5" fill="#7a5020"/>
 <text x="514" y="378" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="28" fill="#2a1808" font-weight="700">Bear Creek Meeting</text>
 <text x="514" y="403" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="22" fill="#5a3818">Earlham, Iowa</text>
-<text x="514" y="425" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="18.5" fill="#6a4a24" font-style="italic">settler ancestors arrive 1840s</text>
+<text x="514" y="425" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="18.5" fill="#6a4a24" font-style="italic">community established 1870s</text>
 <text x="514" y="449" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="22" fill="#5a3818">Prairie Awakening</text>
 <text x="514" y="471" text-anchor="end" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="18.5" fill="#6a4a24" font-style="italic">annual Indigenous celebration</text>
 <circle cx="831" cy="234" r="14" fill="#edf4ee" stroke="#3a7a50" stroke-width="2.5"/><circle cx="831" cy="234" r="8" fill="#3a7a50"/>
@@ -250,19 +254,19 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
 
 <!-- RIGHT COLUMN -->
 <div class="side right">
-  <section class="card fit click scat" id="hit-scattergood-box" role="button" tabindex="0" onclick="showPanel('scattergood')"><div class="fit-in">
+  <section class="card fit click scat" id="hit-scattergood-box" role="group" aria-label="Scattergood Friends School. Press Enter to open the panel." tabindex="0" onclick="if (!event.target.closest('a')) showPanel('scattergood')"><div class="fit-in">
     <h2>Scattergood Friends School</h2>
     <p class="sub">West Branch, Iowa · Est. 1890</p>
-    <p><b>Quaker boarding school</b> where many Iowa Quaker children received their high school education</p>
-    <p><b>Lodging for workers at the Hub</b> which includes Scattergood alumni</p>
-    <p><b>Toward Right Relationship</b> <i>with Native Peoples, 2019.</i> Paula Palmer workshops and film</p>
-    <p><b>Grace Yellowhair Ceremony</b> <i>West Branch · July 2024</i></p>
-    <p><b>Jeff Kisling, December 2025</b> <i>spoke to students about the Hub</i></p>
+    <p><b><a href="https://www.scattergood.org/" target="_blank" rel="noopener">Quaker boarding school</a></b> where many Iowa Quaker children received their high school education</p>
+    <p><b><a href="https://activeobjection.substack.com/p/scattergood-and-the-hub" target="_blank" rel="noopener">Lodging for workers at the Hub</a></b> which includes Scattergood alumni</p>
+    <p><b><a href="https://friendspeaceteams.org/trr/" target="_blank" rel="noopener">Toward Right Relationship</a></b> <i>with Native Peoples, 2019.</i> <a href="https://jeffkisling.com/2019/10/13/now-that-the-buffalos-gone/" target="_blank" rel="noopener">Paula Palmer workshops and film</a></p>
+    <p><b><a href="https://unflinching.blog/2024/07/29/journey-july-22-west-branch-industrial-school/" target="_blank" rel="noopener">Grace Yellowhair Ceremony</a></b> <i>West Branch · July 2024</i></p>
+    <p><b><a href="https://activeobjection.substack.com/p/scattergood-and-the-hub" target="_blank" rel="noopener">Jeff Kisling, December 2025</a></b> <i>spoke to students about the Hub</i></p>
   </div></section>
-  <section class="card fit click hub" id="hit-gpas-box" role="button" tabindex="0" onclick="showPanel('iowa-city')"><div class="fit-in">
+  <section class="card fit click hub" id="hit-gpas-box" role="group" aria-label="GPAS Urban Resilience Hub. Press Enter to open the panel." tabindex="0" onclick="if (!event.target.closest('a')) showPanel('iowa-city')"><div class="fit-in">
     <h2>GPAS Urban Resilience Hub</h2>
     <p class="sub">Iowa City, Iowa · Present Day</p>
-    <p>Great Plains Action Society<br>Decolonial Repair Network<br><i>led by Sikowis Nobiss</i></p>
+    <p><a href="https://www.greatplainsaction.org/" target="_blank" rel="noopener">Great Plains Action Society</a><br><a href="https://www.honornativelandfund.org/decolonialrepairnetwork" target="_blank" rel="noopener">Decolonial Repair Network</a><br><i>led by <a href="https://www.greatplainsaction.org/about" target="_blank" rel="noopener">Sikowis Nobiss</a></i></p>
   </div></section>
 </div>
 
@@ -272,12 +276,12 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
     <h2>The Shadow Side of the Peace Testimony</h2>
     <p class="lead">The peace testimony taught at Scattergood was not false — but it carried a shadow not part of our formation. The very land that formed us was dispossessed through colonial and military violence, and Quakers were complicit.</p>
     <div class="cols">
-      <div style="color:#24406e"><h3>12-Mile Walk, 1969 — Scattergood Friends School to Iowa City</h3><p>We protested colonial violence in Vietnam while unknowingly crossing dispossessed Meskwaki land. We walked without this map.</p></div>
-      <div style="color:#2a4a20"><h3>12-Mile Walk, 2013 — Earth Walk</h3><p>We walked from Scattergood to Iowa City to call attention to the environmental devastation of Mother Earth, the day after a Climate Conference at Scattergood — supported in part by the Friends Committee on National Legislation (FCNL).</p></div>
-      <div style="color:#6a4408"><h3>94-Mile Walk, 2018 — Des Moines to Fort Dodge</h3><p>Along the Dakota Access Pipeline route. Native and non-native people walked together for 8 days, sharing stories across difference. Made with full awareness of whose land lay beneath our feet.</p></div>
-      <div style="color:#1a4028"><h3>Housing for workers at the Hub · Present (2026)</h3><p>Scattergood Friends School provides lodging for volunteers working at the GPAS Urban Resilience Hub, connecting Quaker formation roots to present-day decolonial repair; some volunteers are Scattergood alumni.</p></div>
+      <div style="color:#24406e"><h3><a href="https://jeffkisling.com/2017/11/07/scattergood-journal-peace-walk-1969/" target="_blank" rel="noopener">12-Mile Walk, 1969 — Scattergood Friends School to Iowa City</a></h3><p>We protested colonial violence in Vietnam while unknowingly crossing dispossessed Meskwaki land. We walked without this map.</p></div>
+      <div style="color:#2a4a20"><h3><a href="https://jeffkisling.com/2018/06/07/marches-for-peace-and-our-environment/" target="_blank" rel="noopener">12-Mile Walk, 2013 — Earth Walk</a></h3><p>We walked from Scattergood to Iowa City to call attention to the environmental devastation of Mother Earth, the day after a Climate Conference at Scattergood — supported in part by the <a href="https://www.fcnl.org/" target="_blank" rel="noopener">Friends Committee on National Legislation (FCNL)</a>.</p></div>
+      <div style="color:#6a4408"><h3><a href="https://firstnationfarmer.com/" target="_blank" rel="noopener">94-Mile Walk, 2018 — Des Moines to Fort Dodge</a></h3><p>Along the <a href="https://en.wikipedia.org/wiki/Dakota_Access_Pipeline" target="_blank" rel="noopener">Dakota Access Pipeline</a> route. Native and non-native people walked together for 8 days, sharing stories across difference. Made with full awareness of whose land lay beneath our feet.</p></div>
+      <div style="color:#1a4028"><h3><a href="https://activeobjection.substack.com/p/scattergood-and-the-hub" target="_blank" rel="noopener">Housing for workers at the Hub · Present (2026)</a></h3><p><a href="https://www.scattergood.org/" target="_blank" rel="noopener">Scattergood Friends School</a> provides lodging for volunteers working at the <a href="https://www.greatplainsaction.org/hub" target="_blank" rel="noopener">GPAS Urban Resilience Hub</a>, connecting Quaker formation roots to present-day decolonial repair; some volunteers are Scattergood alumni.</p></div>
     </div>
-    <p class="close-line">Having this map is the essential first step toward active objection and decolonial repair · activeobjection.substack.com</p>
+    <p class="close-line">Having this map is the essential first step toward active objection and decolonial repair · <a href="https://activeobjection.substack.com/" target="_blank" rel="noopener">activeobjection.substack.com</a></p>
   </div></section>
   <aside class="info-panel" id="infoPanel" aria-live="polite">
     <div class="panel-header">
@@ -299,7 +303,7 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
   </div>
   <p class="compass-hint"><b>Structural Paradoxes</b> · <i>Click a point on the compass</i></p>
 </div></dialog>
-<footer><b>Click any marker, box or path · Scroll to zoom · Drag to pan</b> &nbsp; Stylized historical map — geographic proportions approximate · Meskwaki Treaty 1842 · Quaker Boarding Schools 1830s–1900s · Grant Peace Policy 1869–1882</footer>
+<footer><b>Click any marker, box or path · Scroll to zoom · Drag to pan</b> &nbsp; Stylized historical map — geographic proportions approximate · <a href="https://treaties.okstate.edu/treaties/treaty-with-the-sauk-and-foxes-1842-0546" target="_blank" rel="noopener">Meskwaki Treaty 1842</a> · <a href="https://www.friendsjournal.org/quaker-indian-boarding-schools/" target="_blank" rel="noopener">Quaker Boarding Schools 1830s–1900s</a> · <a href="https://www.cambridge.org/core/journals/religion-and-american-culture/article/abs/if-a-war-it-may-be-called-the-peace-policy-with-american-indians/DAA3E2CEE2F369992350AF7AD3B6E275" target="_blank" rel="noopener">Grant Peace Policy 1869–1882</a></footer>
 </div>
 
 <script>
@@ -315,7 +319,7 @@ const PANELS = {
     color: '#b07a10',
     tags: ['solidarity'],
     sections: [
-      { h: '94-Mile Walk — Northern Terminus · 2018',
+      { u: 'https://firstnationfarmer.com/2020/04/03/final-day-otho-fort-dodge/', h: '94-Mile Walk — Northern Terminus · 2018',
         p: ['Fort Dodge was the northern endpoint of the First Nation-Farmer Climate Unity March, a journey of 94 miles along the route of the Dakota Access Pipeline through central Iowa.',
             'Native and non-native people walked together for eight days, sharing stories across difference — about climate, land, agriculture, and sovereignty. The walk reached Fort Dodge on September 8, 2018.',
             'Relationships forged during those eight days have continued to generate collaboration on many fronts ever since.'] }
@@ -327,11 +331,11 @@ const PANELS = {
     color: '#7a5020',
     tags: ['solidarity','quaker'],
     sections: [
-      { h: 'Start of the 94-Mile Walk · 2018',
+      { u: 'https://firstnationfarmer.com/2020/04/04/first-nation-farmer-climate-unity-march-an-introduction/', h: 'Start of the 94-Mile Walk · 2018',
         p: ['Des Moines was the southern starting point of the First Nation-Farmer Climate Unity March. Participants walked the Dakota Access Pipeline route north through Boone and Webster counties to Fort Dodge — 94 miles in eight days.'] },
-      { h: 'Des Moines Mutual Aid',
+      { u: 'https://jeffkisling.com/2021/02/10/des-moines-mutual-aid-and-black-lives-matter-ask-for-help-from-faith-communities/', h: 'Des Moines Mutual Aid',
         p: ['Des Moines has been a center of mutual aid organizing, rooted in the principle of community members caring for one another outside the structures of the market or the state.'] },
-      { h: 'Toward Right Relationship with Native Peoples · 2019',
+      { u: 'https://jeffkisling.com/2020/01/07/facing-the-past-to-move-forward/', h: 'Toward Right Relationship with Native Peoples · 2019',
         p: ['Quaker minister Paula Palmer brought her ministry "Toward Right Relationship with Native Peoples" to Des Moines in 2019, offering presentations and workshops for Iowa Quakers and allies.',
             'The ministry invites Quakers to honestly reckon with their historical role in Native dispossession — including the Quaker administration of Indigenous boarding schools under Grant\'s Peace Policy.'] }
     ]
@@ -342,11 +346,11 @@ const PANELS = {
     color: '#7a5020',
     tags: ['quaker','indigenous'],
     sections: [
-      { h: 'Quaker Meeting · Est. 1840s',
-        p: ['Bear Creek Friends Meeting was established by Quaker settlers who arrived in Madison County in the 1840s — in the same years the Meskwaki were being forcibly removed from Iowa under the Treaty of 1842.',
-            'The land the Meeting sits on was Meskwaki territory within living memory of the first Quaker settlers. That simultaneity — removal and settler arrival — is a formative fact not yet fully reckoned with.'] },
-      { h: 'Prairie Awakening',
-        p: ['Prairie Awakening is an annual Indigenous celebration held in the Earlham area, bringing together Indigenous community members and allies in relationship with the land and with one another.'] }
+      { u: 'https://bearcreekfriends.iymc.org/', h: 'Quaker Meeting · Est. 1870s',
+        p: ['Bear Creek Friends Meeting is in a community that Quaker settlers established in the 1870s — about 30 years after the Meskwaki were forcibly removed from Iowa under the Treaty of 1842.',
+            'The land the Meeting sits on was Meskwaki territory within living memory of the first Quaker settlers. That closeness in time — removal, then settler arrival — is a formative fact not yet fully reckoned with.'] },
+      { u: 'https://jeffkisling.com/2017/09/12/september-journey-day-3-prairie-awakening/', h: 'Prairie Awakening',
+        p: ['Prairie Awakening is an annual Indigenous celebration held in the Earlham area, bringing together Indigenous community members and allies in relationship with the land and with one another. The Dallas County Conservation Board is the host, and Bear Creek Meeting helps.'] }
     ]
   },
   'tama': {
@@ -355,13 +359,13 @@ const PANELS = {
     color: '#3a7a50',
     tags: ['indigenous'],
     sections: [
-      { h: 'Removed — and Returned',
+      { u: 'https://www.meskwaki.org/history/', h: 'Removed — and Returned',
         p: ['In 1842 the Meskwaki were removed from Iowa to Kansas under federal treaty. But they refused to stay removed. Beginning in 1857, they used their own treaty annuity money to purchase land in Tama County — returning to their Iowa homeland.',
             'This is one of the only instances of an Indigenous nation purchasing back its original territory. It is an act of extraordinary persistence against every expectation of colonial erasure.'] },
-      { h: 'A Sovereign Nation Today',
+      { u: 'https://www.meskwaki.org/', h: 'A Sovereign Nation Today',
         p: ['The Meskwaki Settlement today encompasses approximately 7,000 acres in Tama County and is home to roughly 1,400 enrolled members. The Meskwaki Nation governs itself under a tribal council.',
             'The annual Meskwaki Powwow, held each August, is one of the largest Indigenous powwows in the Midwest.'] },
-      { h: 'The Map\'s Center',
+      { u: 'https://channelsintoknowledge.com/2026/08/11/the-missing-map/', h: 'The Map\'s Center',
         p: ['The Meskwaki story is the spiritual center of this map. Their persistence — their refusal to disappear — stands in generative contradiction to every Quaker narrative of Iowa that omits them.'] }
     ]
   },
@@ -371,17 +375,17 @@ const PANELS = {
     color: '#7a5020',
     tags: ['quaker','solidarity'],
     sections: [
-      { h: 'A Century of Quaker Formation',
+      { u: 'https://www.scattergood.org/history', h: 'A Century of Quaker Formation',
         p: ['Scattergood Friends School has educated Iowa Quaker children and others in Quaker values for over 130 years. Located near the Hoover National Historic Site in West Branch, it has formed generations of Iowa Friends.',
             'Many of the Quakers who have engaged in solidarity work across Iowa — including participants in the 12-Mile Walk of 1969 and the 94-Mile Walk of 2018 — received their Quaker formation here.'] },
-      { h: 'Toward Right Relationship · 2019',
+      { u: 'https://jeffkisling.com/2019/10/13/now-that-the-buffalos-gone/', h: 'Toward Right Relationship · 2019',
         p: ['In 2019, Quaker minister Paula Palmer brought her ministry "Toward Right Relationship with Native Peoples" to Scattergood. A film on Quaker Indian Boarding Schools was shown, confronting the school\'s community with the history of Quaker complicity in cultural erasure.',
             'The film asked a hard question: how did the same tradition that formed Scattergood also administer schools designed to eliminate Indigenous culture and identity?'] },
-      { h: 'Housing for Hub Workers · 2026',
+      { u: 'https://activeobjection.substack.com/p/scattergood-and-the-hub', h: 'Housing for Hub Workers · 2026',
         p: ['In 2026, Scattergood serves as lodging for volunteers working at the GPAS Urban Resilience Hub in Iowa City. This connection — between the school that formed Iowa Quakers and the present-day decolonial repair work of the Great Plains Action Society — is exactly the kind of accountability this map is meant to make possible.'] },
-      { h: 'Grace Yellowhair Ceremony · July 2024',
-        p: ['A ceremony for Grace Yellowhair was held at West Branch in July 2024, bringing Indigenous ceremony to the grounds of Scattergood Friends School — another marker of the deepening relationship between this Quaker institution and Indigenous-led healing and memorial work.'] },
-      { h: 'Jeff Kisling Speaks to Students · December 2025',
+      { u: 'https://unflinching.blog/2024/07/29/journey-july-22-west-branch-industrial-school/', h: 'Grace Yellowhair Ceremony · July 2024',
+        p: ['A ceremony for Grace Yellowhair was held at the cemetery in West Branch in July 2024, two miles from Scattergood Friends School — another marker of the deepening relationship between Quakers and Indigenous-led healing and memorial work.'] },
+      { u: 'https://activeobjection.substack.com/p/scattergood-and-the-hub', h: 'Jeff Kisling Speaks to Students · December 2025',
         p: ['In December 2025, Jeff Kisling spoke to Scattergood students about the GPAS Urban Resilience Hub in Iowa City — bringing the story of what is being built in the present day back to the school where his own formation in Quaker values began. The circle between Scattergood and the Hub is not abstract; it runs through people.'] }
     ]
   },
@@ -391,13 +395,13 @@ const PANELS = {
     color: '#3060a0',
     tags: ['indigenous','solidarity'],
     sections: [
-      { h: 'GPAS Urban Resilience Hub · Present Day',
+      { u: 'https://www.greatplainsaction.org/hub', h: 'GPAS Urban Resilience Hub · Present Day',
         p: ['The Great Plains Action Society (GPAS), led by Sikowis Nobiss, has established an Urban Resilience Hub on a newly acquired one-acre site in downtown Iowa City.',
             'The Decolonial Repair Network (DRN), created by Sikowis Nobiss and Eric Anglada, supports GPAS and facilitates the relationship between Indigenous-led organizing and allied communities including Quakers.'] },
-      { h: '12-Mile Walk Endpoint · 1969',
+      { u: 'https://jeffkisling.com/2017/11/07/scattergood-journal-peace-walk-1969/', h: '12-Mile Walk Endpoint · 1969',
         p: ['Iowa City also marks the destination of the 12-Mile Walk of 1969, when Scattergood students walked from West Branch to Iowa City to protest U.S. military action in Vietnam.',
             'That walk expressed the Quaker peace testimony in embodied form — but it crossed Meskwaki homeland without any awareness of that history.'] },
-      { h: 'Walking Without the Map',
+      { u: 'https://channelsintoknowledge.com/2026/08/11/the-missing-map/', h: 'Walking Without the Map',
         p: ['The 1969 walk is the origin story of this map. Quakers can hold a peace testimony and still be blind to the dispossession beneath their feet. Iowa City, where that walk ended and where the Resilience Hub now stands, holds both the blindness and the possibility of a different way forward.'] }
     ]
   },
@@ -407,10 +411,10 @@ const PANELS = {
     color: '#a04828',
     tags: ['quaker','removal'],
     sections: [
-      { h: 'Quaker-Run Boarding School',
+      { u: 'https://www.friendsjournal.org/quaker-indian-boarding-schools/', h: 'Quaker-Run Boarding School',
         p: ['After the Ioway (Báxoje) were removed to the Great Nemaha Agency on the Nebraska–Kansas border, Quakers established the "Iowa Home" school there for Ioway and Sauk children.',
             'It was one of more than 30 Quaker-run boarding schools across the region — institutions built with the genuine belief that they were helping, while systematically erasing Indigenous language, ceremony, and identity.'] },
-      { h: 'Grant\'s Peace Policy · 1869–1882',
+      { u: 'https://www.cambridge.org/core/journals/religion-and-american-culture/article/abs/if-a-war-it-may-be-called-the-peace-policy-with-american-indians/DAA3E2CEE2F369992350AF7AD3B6E275', h: 'Grant\'s Peace Policy · 1869–1882',
         p: ['Under President Grant\'s Peace Policy, Quakers were given administrative responsibility over Indigenous affairs across a significant portion of the Great Plains. Iowa Quakers administered several agencies.',
             'They believed they were bringing education and civilization. They were participating in cultural genocide. This is the "Inner Light" contradiction at the heart of this map: if there is that of God in every person, how did Quakers run schools designed to tell children their sacred ways were wrong?'] }
     ]
@@ -421,7 +425,7 @@ const PANELS = {
     color: '#a04828',
     tags: ['quaker','removal'],
     sections: [
-      { h: 'What This Marker Shows',
+      { u: 'https://www.friendsjournal.org/quaker-indian-boarding-schools/', h: 'What This Marker Shows',
         p: ['This marker stands for the more than 30 Quaker-run boarding schools across the region. It does not show the exact location of one school.',
             'These schools erased Indigenous language, ceremony, and identity. The Iowa Home / Great Nemaha panel tells about one of them.'] }
     ]
@@ -432,13 +436,13 @@ const PANELS = {
     color: '#b03020',
     tags: ['removal','indigenous'],
     sections: [
-      { h: 'Two Nations, Two Removals',
+      { u: 'https://treaties.okstate.edu/treaties/treaty-with-the-sauk-and-foxes-1842-0546', h: 'Two Nations, Two Removals',
         p: ['This path represents two distinct forced removals from Iowa. The Ioway (Báxoje) ceded their remaining Iowa lands around 1836 and were relocated to the Great Nemaha Agency on the Nebraska–Kansas border.',
             'The Meskwaki were removed under the Treaty of 1842, forced from their Iowa homeland to Kansas over the years 1842–1845.'] },
-      { h: 'The Land Settlers Farmed',
-        p: ['Quaker settlers arrived in Iowa in the 1840s — in the same years the Meskwaki were being removed. Bear Creek Meeting was established on land that had been Meskwaki territory just years before.',
+      { u: 'https://channelsintoknowledge.com/2026/08/11/the-missing-map/', h: 'The Land Settlers Farmed',
+        p: ['Quaker settlers arrived in Iowa in the 1840s — in the same years the Meskwaki were being removed. Bear Creek Meeting was established in the 1870s on land that had been Meskwaki territory a few decades before.',
             'The settler arrival and the forced removal were not separate stories. They were the same story, told from two different positions.'] },
-      { h: 'The Meskwaki Return',
+      { u: 'https://www.meskwaki.org/history/', h: 'The Meskwaki Return',
         p: ['Unlike most removed nations, the Meskwaki refused to permanently leave. Beginning in 1857, they purchased land in Tama County with their own money, returning to their homeland. Today the Meskwaki Settlement exists as a sovereign nation in central Iowa — a living refutation of the colonial narrative that Indigenous peoples disappear.'] }
     ]
   },
@@ -448,12 +452,12 @@ const PANELS = {
     color: '#b07a10',
     tags: ['solidarity'],
     sections: [
-      { h: 'First Nation-Farmer Climate Unity March',
+      { u: 'https://firstnationfarmer.com/', h: 'First Nation-Farmer Climate Unity March',
         p: ['In September 2018, a small group of Native and non-native people walked 94 miles from Des Moines to Fort Dodge, following the route of the Dakota Access Pipeline through central Iowa.',
             'The purpose was to spend eight days walking together and sharing stories across difference — about climate, land, agriculture, sovereignty, and relationship.'] },
-      { h: 'Stories Across Difference',
+      { u: 'https://firstnationfarmer.com/2020/04/04/reflections-on-the-march/', h: 'Stories Across Difference',
         p: ['This walk worked. Relationships built during those eight days have continued to generate collaboration on various projects — from climate activism to mutual aid to decolonial repair. The walk was made with full awareness of whose land lay beneath the participants\' feet.'] },
-      { h: 'The Dakota Access Pipeline',
+      { u: 'https://jeffkisling.com/2021/04/07/nodapl-in-iowa-since-2014/', h: 'The Dakota Access Pipeline',
         p: ['The pipeline cuts through Iowa farmland and under waterways on its way south. Iowa landowners and Native sovereignty advocates were — and remain — aligned in opposition to the pipeline\'s impacts and the corporate interests behind it.'] }
     ]
   },
@@ -463,14 +467,14 @@ const PANELS = {
     color: '#3060a0',
     tags: ['quaker','solidarity'],
     sections: [
-      { h: 'Walking Against War · 1969',
+      { u: 'https://jeffkisling.com/2017/11/07/scattergood-journal-peace-walk-1969/', h: 'Walking Against War · 1969',
         p: ['In 1969, students at Scattergood Friends School walked 12 miles from West Branch to Iowa City to protest U.S. military involvement in Vietnam. The walk put Quaker bodies behind the peace testimony.'] },
-      { h: 'Walking on Meskwaki Land',
+      { u: 'https://channelsintoknowledge.com/2026/08/11/the-missing-map/', h: 'Walking on Meskwaki Land',
         p: ['The students who walked did not know they were crossing land from which the Meskwaki had been removed just over a century before. The Iowa they walked through was shaped by a colonial dispossession that their Quaker education had not prepared them to see.',
             'They walked without this map.'] },
-      { h: 'The Map\'s Origin Story',
+      { u: 'https://channelsintoknowledge.com/2026/08/11/the-missing-map/', h: 'The Map\'s Origin Story',
         p: ['This walk — its courage and its blindness together — is the origin of this map\'s central question: what does it mean to hold a peace testimony while walking on stolen land? Having the map is the necessary first step toward an honest answer.'] },
-      { h: 'Earth Walk · 2013',
+      { u: 'https://jeffkisling.com/2018/06/07/marches-for-peace-and-our-environment/', h: 'Earth Walk · 2013',
         p: ['In 2013, a second walk was made on the same route — Scattergood to Iowa City — this time to call attention to the environmental devastation of Mother Earth.',
             'The walk took place the day after a Climate Conference at Scattergood supported in part by the Friends Committee on National Legislation (FCNL). The same 12 miles. A different century\'s crisis.'] }
     ]
@@ -493,7 +497,42 @@ const isSmall = () => matchMedia('(max-width: 900px), (max-height: 520px)').matc
 const panelBody = document.getElementById('panelBody');
 let pages = [], pageNo = 0;
 
-const sectionHTML = s => `<h3>${s.h}</h3>` + s.p.map(p => `<p>${p}</p>`).join('');
+// Words in the panel text that become links. Each address links one time in each section.
+const LINKS = {
+  'Toward Right Relationship with Native Peoples': 'https://friendspeaceteams.org/trr/',
+  'First Nation-Farmer Climate Unity March': 'https://firstnationfarmer.com/',
+  'Dakota Access Pipeline': 'https://en.wikipedia.org/wiki/Dakota_Access_Pipeline',
+  'Great Plains Action Society': 'https://www.greatplainsaction.org/',
+  'Decolonial Repair Network': 'https://www.honornativelandfund.org/decolonialrepairnetwork',
+  'Sikowis Nobiss': 'https://www.greatplainsaction.org/about',
+  'Eric Anglada': 'https://embracingrepair.substack.com/',
+  'GPAS Urban Resilience Hub': 'https://www.greatplainsaction.org/hub',
+  'Urban Resilience Hub': 'https://www.greatplainsaction.org/hub',
+  'Treaty of 1842': 'https://treaties.okstate.edu/treaties/treaty-with-the-sauk-and-foxes-1842-0546',
+  'ceded their remaining Iowa lands': 'https://treaties.okstate.edu/treaties/treaty-with-the-iowa-etc-1836-0468',
+  'Quaker Indian Boarding Schools': 'https://www.friendsjournal.org/quaker-indian-boarding-schools/',
+  'Quaker-run boarding schools': 'https://www.friendsjournal.org/quaker-indian-boarding-schools/',
+  'Grant\'s Peace Policy': 'https://www.cambridge.org/core/journals/religion-and-american-culture/article/abs/if-a-war-it-may-be-called-the-peace-policy-with-american-indians/DAA3E2CEE2F369992350AF7AD3B6E275',
+  'Bear Creek Friends Meeting': 'https://bearcreekfriends.iymc.org/',
+  'Bear Creek Meeting': 'https://bearcreekfriends.iymc.org/',
+  'Meskwaki Powwow': 'https://jeffkisling.com/2017/08/14/meskwaki-powwow/',
+  'Meskwaki Settlement': 'https://www.meskwaki.org/',
+  'Hoover National Historic Site': 'https://www.nps.gov/heho/index.htm',
+  'Scattergood Friends School': 'https://www.scattergood.org/',
+  'Friends Committee on National Legislation': 'https://www.fcnl.org/',
+  'Dallas County Conservation Board': 'https://www.dallascountyiowa.gov/501/Conservation',
+  'Prairie Awakening': 'https://jeffkisling.com/2017/09/12/september-journey-day-3-prairie-awakening/',
+  '12-Mile Walk': 'https://jeffkisling.com/2017/11/07/scattergood-journal-peace-walk-1969/',
+  '94-Mile Walk': 'https://firstnationfarmer.com/',
+  'Quaker administration of Indigenous boarding schools': 'https://www.friendsjournal.org/quaker-indian-boarding-schools/'
+};
+const linkRE = new RegExp(Object.keys(LINKS).sort((a, b) => b.length - a.length).join('|'), 'g');
+const anchor = (u, x) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
+function sectionHTML(s) {
+  const used = new Set([s.u]);
+  const link = p => p.replace(linkRE, m => used.has(LINKS[m]) ? m : (used.add(LINKS[m]), anchor(LINKS[m], m)));
+  return `<h3>${s.u ? anchor(s.u, s.h) : s.h}</h3>` + s.p.map(p => `<p>${link(p)}</p>`).join('');
+}
 function bodyFits(list, px) {
   panelBody.innerHTML = list.map(sectionHTML).join('');
   panelBody.style.fontSize = px + 'px';
@@ -564,6 +603,7 @@ if (document.fonts) document.fonts.ready.then(fitAll);
 fitAll();
 
 document.querySelectorAll('.click').forEach(el => el.addEventListener('keydown', e => {
+  if (e.target !== el) return;   // let a link in the box work
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
 }));
 
@@ -575,10 +615,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel()
 ══════════════════════════════════════════════ */
 function makeCompass(el, onPick, onSize) {
   const POINTS = [   // a = angle from north, clockwise
-    { k: 'N', a: 0,   name: ['The Inner Light'],        text: 'that of God in every person', c: [176,128,28], ink: '#5a3808' },
-    { k: 'E', a: 90,  name: ['The Peace', 'Testimony'], text: 'refusal of war', c: [52,120,82], ink: '#1a4028' },
-    { k: 'S', a: 180, name: ['Cultural Erasure'],       text: 'boarding schools denied the Inner Light in children', c: [165,48,30], ink: '#7a1808' },
-    { k: 'W', a: 270, name: ['Military', 'Settlement'], text: 'land secured by violence', c: [122,72,44], ink: '#502010' }
+    { k: 'N', a: 0,   name: ['The Inner Light'], url: 'https://en.wikipedia.org/wiki/Inward_light',        text: 'that of God in every person', c: [176,128,28], ink: '#5a3808' },
+    { k: 'E', a: 90,  name: ['The Peace', 'Testimony'], url: 'https://en.wikipedia.org/wiki/Testimony_of_peace', text: 'refusal of war', c: [52,120,82], ink: '#1a4028' },
+    { k: 'S', a: 180, name: ['Cultural Erasure'], url: 'https://www.friendsjournal.org/quaker-indian-boarding-schools/',       text: 'boarding schools denied the Inner Light in children', c: [165,48,30], ink: '#7a1808' },
+    { k: 'W', a: 270, name: ['Military', 'Settlement'], url: 'https://en.wikipedia.org/wiki/Black_Hawk_Purchase', text: 'land secured by violence', c: [122,72,44], ink: '#502010' }
   ];
   const NS = 'http://www.w3.org/2000/svg', RAD = Math.PI / 180;
   const add = (p, tag, at = {}) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; };
@@ -709,7 +749,7 @@ function makeCompass(el, onPick, onSize) {
     small.pick(p); big.pick(p); current = p;
     if (p) {
       out.style.color = out.style.borderColor = p.ink;
-      out.innerHTML = `<b>${p.name.join(' ')}</b>${p.text}`;
+      out.innerHTML = `<b>${anchor(p.url, p.name.join(' '))}</b>${p.text}`;
       out.classList.remove('show'); void out.offsetWidth; out.classList.add('show');
     }
     place();
@@ -850,7 +890,7 @@ mapWrap.addEventListener('wheel', e => {
 // Drag-to-pan
 let drag = null;
 mapWrap.addEventListener('pointerdown', e => {
-  if (e.target.classList.contains('hit-target') ||
+  if (e.target.closest('a') || e.target.classList.contains('hit-target') ||
       e.target.classList.contains('path-hit')) return;
   drag = { x: e.clientX, y: e.clientY, vbx: vb.x, vby: vb.y };
   mapWrap.classList.add('panning');

@@ -29,7 +29,7 @@ The map grew out of the **12-Mile Walk of 1969**. Students from Scattergood Frie
 - **Iowa Home / Great Nemaha Agency** (on the Nebraska–Kansas border). The Ioway were removed here around 1836. Quakers later ran a boarding school at the agency.
 - **Scattergood Friends School, West Branch** (est. 1890). The starting point of the 12-Mile Walk. Paula Palmer led workshops here in 2019, and the school now provides lodging for volunteers at the Hub.
 - **Iowa City.** Home of the Great Plains Action Society's Urban Resilience Hub, which the Decolonial Repair Network supports.
-- **Bear Creek Meeting, Earlham.** A Quaker meeting in Madison County that hosts Prairie Awakening, an annual Indigenous celebration.
+- **Bear Creek Meeting, Earlham.** A Quaker meeting in Madison County, in a community established in the 1870s. The Meeting helps with Prairie Awakening, an annual Indigenous celebration hosted by the Dallas County Conservation Board.
 - **Des Moines.** Where Paula Palmer gave her 2019 "Toward Right Relationship with Native Peoples" presentations, and where the 94-Mile Walk began.
 - **Fort Dodge.** Where the 94-Mile Walk ended.
 
