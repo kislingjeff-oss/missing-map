@@ -42,11 +42,26 @@ button:focus-visible, .click:focus-visible { outline: 3px solid #3060a0; outline
 .click { cursor: pointer; transition: opacity .3s; } .click:hover { box-shadow: 0 0 0 3px rgba(255,195,50,.55); } .click.dim { opacity: .35; }
 .legend { list-style: none; margin-top: .25em; }
 .legend li { display: flex; align-items: center; gap: .5em; padding: .14em 0; } .legend svg { width: 1.9em; height: 1.35em; flex-shrink: 0; }
-.compass { display: grid; grid-template-columns: 1fr 1fr; gap: .25em .5em; margin-top: .3em; text-align: center; }
-.compass b { display: block; line-height: 1.15; }
-.compass .n, .compass .c, .compass .s { grid-column: 1 / -1; }
-.compass .c { border: 1px solid #a89050; background: #dfd8c4; border-radius: 1em; justify-self: center; padding: 0 .8em; order: 2; }
-.compass .n { order: 1; color: #5a3808; } .compass .w { order: 3; color: #502010; } .compass .e { order: 4; color: #1a4028; } .compass .s { order: 5; color: #7a1808; }
+.compass-card { container-type: size; }
+.compass-in { height: 100%; display: flex; flex-direction: column; padding: .3em .4em; font-size: min(6.2cqh, 4.4cqw); }
+.compass { flex: 1; min-height: 0; width: 100%; display: block; overflow: visible; user-select: none; }
+.compass .pt { cursor: pointer; outline: none; }
+.compass .wedge { fill: transparent; } .compass .pt:hover .wedge { fill: rgba(255,205,70,.28); } .compass .pt.on .wedge { fill: rgba(255,205,70,.5); }
+.compass .pt text { font-weight: 700; } .compass .pt:hover .name, .compass .pt.on .name { text-decoration: underline; text-decoration-thickness: 2px; }
+.compass .pt:focus-visible .wedge { stroke: #3060a0; stroke-width: 3; }
+.compass-card { cursor: pointer; } .compass-card:hover { box-shadow: 0 0 0 3px rgba(255,195,50,.55); }
+.compass-hint { text-align: center; white-space: nowrap; }
+#compassWin { width: min(94vw, 1050px); height: min(94vh, 800px); margin: auto; border: 4px solid #806030; border-radius: 12px; background: #f8f1e2; color: #2a1808; overflow: hidden; }
+#compassWin::backdrop { background: rgba(30,18,4,.6); }
+.win-in { position: relative; height: 100%; display: flex; flex-direction: column; padding: .5em .7em; font-size: clamp(16px, min(3.3vh, 2.6vw), 28px); line-height: 1.25; }
+.win-in h2 { font-size: 1.3em; text-align: center; color: #3a2808; } .win-in .sub { text-align: center; font-style: italic; color: #5f4818; }
+.win-close { position: absolute; top: .6em; right: .6em; font: 700 18px/1.2 inherit; font-family: inherit; padding: .45em .8em; border-radius: 20px; border: 2.5px solid #2e1c04; background: #fff; color: #1a0e02; cursor: pointer; }
+.big-wrap { flex: 1; min-height: 0; position: relative; display: flex; }
+#compassText { position: absolute; padding: .25em .4em; text-align: center; line-height: 1.18; font-size: 1.08em; background: #fff; border: 3px solid; border-radius: 10px; box-shadow: 0 4px 14px rgba(40,20,0,.3); pointer-events: none; }
+#compassText[hidden] { display: none; } #compassText b { display: block; }
+@keyframes popIn { from { transform: var(--at) scale(.6); opacity: 0; } to { transform: var(--at) scale(1); opacity: 1; } }
+#compassText.show { transform: var(--at); animation: popIn .3s ease-out; }
+.big-wrap .pt.on .name { visibility: hidden; }
 
 .map-wrap { grid-area: m; position: relative; overflow: hidden; min-width: 0; min-height: 0; cursor: grab; border: 1.5px solid #b09850; border-radius: 6px; background: #cec8b0; }
 .map-wrap.panning { cursor: grabbing; }
@@ -82,7 +97,7 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
   .page { display: flex; flex-direction: column; height: auto; }
   .page-header, .controls { flex-wrap: wrap; } .controls { flex-shrink: 1; } .gap { display: none; } .page-header { padding: 8px 0; }
   .map-wrap { aspect-ratio: 1280 / 684; flex-shrink: 0; order: 1; } .bottom { order: 2; } .right { order: 3; } .left { order: 4; } footer { order: 5; font-size: .85rem; white-space: normal; line-height: 1.3; padding-bottom: 8px; }
-  .side .card { flex: none !important; } .cols { grid-template-columns: 1fr; }   .info-panel { position: static; margin-bottom: 8px; } .panel-header { flex-wrap: wrap; } .panel-nav { flex-wrap: wrap; } .panel-body { overflow: visible; }
+  .side .card { flex: none !important; } .compass-card { height: 360px; } .compass-in { font-size: 17px; } .win-in h2 { margin-top: 2.2em; } #compassText { font-size: .95em; padding: .2em .15em; border-width: 2px; } #compassWin { height: min(94vh, 118vw); } .win-in .compass-hint { white-space: normal; } .cols { grid-template-columns: 1fr; }   .info-panel { position: static; margin-bottom: 8px; } .panel-header { flex-wrap: wrap; } .panel-nav { flex-wrap: wrap; } .panel-body { overflow: visible; }
 }
 </style>
 </head>
@@ -109,16 +124,11 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
   <section class="card fit"><div class="fit-in">
     <h2>Legend</h2><ul class="legend"><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#f8f0dc" stroke="#806030" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#7a5020"/></svg><span>Quaker / Settler Site</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#edf4ee" stroke="#3a7a50" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#3a7a50"/></svg><span>Meskwaki Settlement</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="17" cy="12" r="10" fill="#e8eef8" stroke="#3060a0" stroke-width="2"/><circle cx="17" cy="12" r="5" fill="#3060a0"/></svg><span>Iowa City (walk endpoint)</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><polygon points="17,1 29,23 5,23" fill="#a04828"/></svg><span>Boarding School Site (30+)</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#b03020" stroke-width="4" stroke-dasharray="7,4"/><polygon points="23,5 34,12 23,19" fill="#b03020"/></svg><span>Path of Removal, 1836–1845</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#3060a0" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#3060a0"/></svg><span>Peace Walk, 1969</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#2a5820" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#2a5820"/></svg><span>Earth Walk, 2013</span></li><li><svg viewBox="0 0 34 24" aria-hidden="true"><line x1="1" y1="12" x2="25" y2="12" stroke="#b07a10" stroke-width="4"/><polygon points="23,5 34,12 23,19" fill="#b07a10"/></svg><span>94-Mile Walk, 2018</span></li></ul>
   </div></section>
-  <section class="card fit"><div class="fit-in">
+  <section class="card compass-card" id="compassCard" title="Click to open the large compass"><div class="compass-in">
     <h2>Generative Contradictions</h2>
     <p class="sub">in place of cardinal directions</p>
-    <div class="compass">
-      <div class="n"><b>▲ N · The Inner Light</b>that of God in every person</div>
-      <div class="w"><b>◀ W · Military Settlement</b>land secured by violence</div>
-      <div class="c">Structural Paradoxes</div>
-      <div class="e"><b>E ▶ The Peace Testimony</b>refusal of war</div>
-      <div class="s"><b>▼ S · Cultural Erasure</b>boarding schools denied the Inner Light in children</div>
-    </div>
+    <svg id="compassSmall" class="compass" role="group" aria-label="Compass. Select a point to open the large compass."></svg>
+    <p class="compass-hint"><b>Structural Paradoxes</b> · <i>Click to enlarge</i></p>
   </div></section>
 </div>
 
@@ -279,6 +289,16 @@ footer { grid-area: f; font-size: min(.88vw, 1.05rem); line-height: 1.1; text-al
     <div class="panel-body" id="panelBody"></div>
   </aside>
 </div>
+<dialog id="compassWin" aria-labelledby="compassWinTitle"><div class="win-in">
+  <button class="win-close" id="compassClose">✕ Close</button>
+  <h2 id="compassWinTitle">Generative Contradictions</h2>
+  <p class="sub">in place of cardinal directions</p>
+  <div class="big-wrap">
+    <svg id="compassBig" class="compass" role="group" aria-label="Compass. Select a point."></svg>
+    <div id="compassText" aria-live="polite" hidden></div>
+  </div>
+  <p class="compass-hint"><b>Structural Paradoxes</b> · <i>Click a point on the compass</i></p>
+</div></dialog>
 <footer><b>Click any marker, box or path · Scroll to zoom · Drag to pan</b> &nbsp; Stylized historical map — geographic proportions approximate · Meskwaki Treaty 1842 · Quaker Boarding Schools 1830s–1900s · Grant Peace Policy 1869–1882</footer>
 </div>
 
@@ -549,6 +569,160 @@ document.querySelectorAll('.click').forEach(el => el.addEventListener('keydown',
 
 // Close on Escape
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+/* ══════════════════════════════════════════════
+   3D COMPASS (drawn with SVG, no library)
+══════════════════════════════════════════════ */
+function makeCompass(el, onPick, onSize) {
+  const POINTS = [   // a = angle from north, clockwise
+    { k: 'N', a: 0,   name: ['The Inner Light'],        text: 'that of God in every person', c: [176,128,28], ink: '#5a3808' },
+    { k: 'E', a: 90,  name: ['The Peace', 'Testimony'], text: 'refusal of war', c: [52,120,82], ink: '#1a4028' },
+    { k: 'S', a: 180, name: ['Cultural Erasure'],       text: 'boarding schools denied the Inner Light in children', c: [165,48,30], ink: '#7a1808' },
+    { k: 'W', a: 270, name: ['Military', 'Settlement'], text: 'land secured by violence', c: [122,72,44], ink: '#502010' }
+  ];
+  const NS = 'http://www.w3.org/2000/svg', RAD = Math.PI / 180;
+  const add = (p, tag, at = {}) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; };
+  const pol = (a, r, z = 0) => [Math.sin(a * RAD) * r, Math.cos(a * RAD) * r, z];
+  const ring = (r, z, a0 = 0, a1 = 360, n = 48) => Array.from({ length: n + 1 }, (_, i) => pol(a0 + (a1 - a0) * i / n, r, z));
+
+  let W = 0, H = 0, R = 50, cx = 0, cy = 0, sel = null;
+  const now = { a: 0, tx: 0, ty: 0 }, vel = { a: 0, tx: 0, ty: 0 }, goal = { a: 0, tx: 0, ty: 0 };
+  const hover = { x: 0, y: 0 };
+
+  const rot = ([x, y, z]) => {                       // tilt the disc, then look at it from an angle
+    let s = Math.sin(now.ty), c = Math.cos(now.ty); [x, z] = [x * c + z * s, z * c - x * s];
+    const e = 52 * RAD + now.tx; s = Math.sin(e); c = Math.cos(e);
+    return [x, y * c + z * s, z * c - y * s];
+  };
+  const proj = p => { const [x, y, z] = rot(p), f = 5 / (5 - z); return [cx + x * f * R, cy - y * f * R]; };
+  const d = ps => 'M' + ps.map(p => proj(p).map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
+  const shade = (c, tri) => {                        // light from the upper left
+    const [p, q, r] = tri.map(rot), u = q.map((v, i) => v - p[i]), v = r.map((w, i) => w - p[i]);
+    let n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    const l = Math.hypot(...n) * (n[2] < 0 ? -1 : 1); n = n.map(w => w / l);
+    const k = 0.45 + 0.85 * Math.max(0, n[0] * -0.62 + n[1] * 0.42 + n[2] * 0.66);
+    return `rgb(${c.map(w => Math.min(255, Math.round(w * k))).join()})`;
+  };
+
+  // Build the parts one time. draw() moves them.
+  const parts = [], part = (at, pts, tone) => parts.push({ e: add(el, 'path', at), pts, tone });
+  for (let i = 0; i <= 5; i++) part({ fill: i < 5 ? '#6b4a1c' : '#c79a3c' }, ring(1, -0.16 + i * 0.032));
+  part({ fill: '#f4ead0', stroke: '#806030', 'stroke-width': 1 }, ring(0.9, 0.0));
+  part({ fill: 'none', stroke: '#b09850', 'stroke-width': 1 }, ring(0.6, 0.0));
+  const star = (a, len, sh, off, z, c) => [-1, 1].forEach(s => {
+    const tri = [pol(a, len, 0.01), [0, 0, z], pol(a + s * off, sh, 0.01)]; part({}, tri, c);
+  });
+  [45, 135, 225, 315].forEach(a => star(a, 0.52, 0.2, 45, 0.1, [190, 165, 105]));
+  POINTS.forEach(p => star(p.a, 0.7, 0.2, 45, 0.16, p.c));
+  const groups = POINTS.map(p => {
+    const g = add(el, 'g', { class: 'pt', role: 'button', tabindex: 0, 'aria-label': `${p.k}: ${p.name.join(' ')}` });
+    const wedge = add(g, 'path', { class: 'wedge' });
+    const letter = add(g, 'text', { 'text-anchor': 'middle', fill: p.ink }); letter.textContent = p.k;
+    const names = p.name.map(n => { const e = add(g, 'text', { class: 'name', fill: p.ink }); e.textContent = n; return e; });
+    g.addEventListener('click', e => { e.stopPropagation(); onPick(p); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(p); } });
+    return { p, g, wedge, letter, names };
+  });
+  const nd = tag => add(el, 'path', { 'pointer-events': 'none', ...tag });
+  const shadow = nd({ fill: 'rgba(40,20,0,.28)' }), needle = [0, 1, 2, 3].map(() => nd({ stroke: '#2a1808', 'stroke-width': 0.6 })), cap = nd({ fill: '#e0b850', stroke: '#5a3c08' });
+
+  function draw() {
+    parts.forEach(q => { q.e.setAttribute('d', d(q.pts)); if (q.tone) q.e.setAttribute('fill', shade(q.tone, q.pts)); });
+    const f = parseFloat(getComputedStyle(el).fontSize);
+    groups.forEach(({ p, wedge, letter, names }) => {
+      wedge.setAttribute('d', d([[0, 0, 0], ...ring(1, 0.01, p.a - 45, p.a + 45, 12)]));
+      const [lx, ly] = proj(pol(p.a, 0.79, 0.01));
+      letter.setAttribute('x', lx); letter.setAttribute('y', ly + f * 0.36); letter.setAttribute('font-size', f * 1.05);
+      names.forEach((n, i) => {
+        const side = p.k === 'E' || p.k === 'W', s = p.k === 'E' ? 1 : -1;
+        n.setAttribute('text-anchor', side ? (s > 0 ? 'start' : 'end') : 'middle');
+        n.setAttribute('x', side ? cx + s * (R * 1.08 + 4) : cx);
+        n.setAttribute('y', p.k === 'N' ? f * (onSize ? 1.9 : 0.95) : p.k === 'S' ? H - f * (onSize ? 0.35 : 0.2) : cy + (i ? f * 1.0 : -f * 0.15));
+        n.setAttribute('font-size', f);
+      });
+    });
+    const a = now.a, z = 0.3, tip = s => pol(a + s, 0.8, z), side = s => pol(a + s, 0.09, z), mid = [0, 0, z + 0.06];
+    shadow.setAttribute('d', d([[...pol(a, 0.8), 0], [...pol(a + 90, 0.09), 0], [...pol(a + 180, 0.8), 0], [...pol(a - 90, 0.09), 0]].map(q => [q[0] + 0.05, q[1] - 0.06, 0.02])));
+    [[0, 90], [0, -90], [180, 90], [180, -90]].forEach(([t, s], i) => {
+      const tri = [tip(t), mid, side(s)]; needle[i].setAttribute('d', d(tri)); needle[i].setAttribute('fill', shade(i < 2 ? [215, 45, 25] : [235, 235, 235], tri));
+    });
+    cap.setAttribute('d', d(ring(0.06, z + 0.07, 0, 360, 16)));
+  }
+
+  let raf = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function step() {
+    let moving = false;
+    goal.tx = (sel ? -Math.cos(sel.a * RAD) * 0.16 : 0) + hover.y; goal.ty = (sel ? Math.sin(sel.a * RAD) * 0.24 : 0) + hover.x;
+    for (const k in now) {
+      if (still.matches) { now[k] = goal[k]; continue; }
+      vel[k] = (vel[k] + (goal[k] - now[k]) * 0.035) * 0.86; now[k] += vel[k];
+      if (Math.abs(vel[k]) + Math.abs(goal[k] - now[k]) > (k === 'a' ? 0.05 : 0.0005)) moving = true;
+    }
+    draw(); raf = moving ? requestAnimationFrame(step) : 0;
+  }
+  const go = () => { if (!raf) raf = requestAnimationFrame(step); };
+
+  function pick(p) {
+    p = p && POINTS.find(q => q.k === p.k); sel = p || null;
+    if (!p) { goal.a = Math.round(goal.a / 360) * 360; groups.forEach(q => q.g.classList.remove('on')); go(); return; }
+    goal.a += ((p.a - goal.a) % 360 + 540) % 360 - 180;     // turn the short way
+    groups.forEach(q => { q.g.classList.toggle('on', q.p === p); q.g.setAttribute('aria-pressed', q.p === p); });
+    go();
+  }
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    hover.x = ((e.clientX - r.left) / r.width - 0.5) * 0.3; hover.y = ((e.clientY - r.top) / r.height - 0.5) * 0.2; go();
+  });
+  el.addEventListener('pointerleave', () => { hover.x = hover.y = 0; go(); });
+
+  new ResizeObserver(() => {
+    W = el.clientWidth; H = el.clientHeight; if (!W || !H) return;
+    const f = parseFloat(getComputedStyle(el).fontSize);
+    // Leave room for a name at the top and bottom, and for the names at the sides
+    R = Math.max(20, Math.min((H - f * (onSize ? 6.4 : 2.7)) / 1.5, W / 2 / 1.08 - f * (onSize && W > 600 ? 7.5 : 5.7)));
+    cx = W / 2; cy = H / 2 - R * 0.03;
+    draw(); if (onSize) onSize({ W, H, R, cx, cy });
+  }).observe(el);
+  return { pick };
+}
+
+// The small compass in the panel opens the large compass in a window
+{
+  const win = document.getElementById('compassWin'), out = document.getElementById('compassText');
+  let box = null, current = null;
+  // Put the text panel at the selected point: top, right, bottom or left
+  const place = () => {
+    out.hidden = !current; if (!current || !box) return;
+    const { W, H, R, cx, cy } = box, gap = R * 1.08 + 3, k = current.k, s = out.style;
+    s.left = s.right = s.top = s.bottom = s.width = 'auto'; s.whiteSpace = 'normal';
+    if (k === 'E' || k === 'W') {
+      s.top = cy + 'px'; s.width = Math.min(W / 2 - gap, 300) + 'px'; s.setProperty('--at', 'translateY(-50%)');
+      s[k === 'E' ? 'left' : 'right'] = cx + gap + 'px';
+    } else {
+      s.left = cx + 'px'; s.width = 'max-content'; s.maxWidth = '100%'; s.setProperty('--at', 'translateX(-50%)');
+      s[k === 'N' ? 'top' : 'bottom'] = '0';
+    }
+  };
+  const show = p => {
+    small.pick(p); big.pick(p); current = p;
+    if (p) {
+      out.style.color = out.style.borderColor = p.ink;
+      out.innerHTML = `<b>${p.name.join(' ')}</b>${p.text}`;
+      out.classList.remove('show'); void out.offsetWidth; out.classList.add('show');
+    }
+    place();
+  };
+  const open = p => { if (!win.open) win.showModal(); show(p); };
+  const small = makeCompass(document.getElementById('compassSmall'), open);
+  const big = makeCompass(document.getElementById('compassBig'), show, b => { box = b; place(); });
+  document.getElementById('compassCard').addEventListener('click', () => open(null));
+  document.getElementById('compassClose').addEventListener('click', () => win.close());
+  win.addEventListener('click', e => { if (e.target === win) win.close(); });    // click outside the window
+  win.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); });
+  win.addEventListener('close', () => small.pick(null));
+}
 
 /* ══════════════════════════════════════════════
    CATEGORY FILTER
