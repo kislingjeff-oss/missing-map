@@ -584,6 +584,9 @@ const PULSE_COORDS = {
   'hit-walk12':      { cx: 1091, cy: 380, color: '#3060a0' }
 };
 
+// The panel that each menu button opens
+const FILTER_PANEL = { indigenous: 'iowa-city', quaker: 'scattergood', solidarity: 'iowa-city', removal: 'removal' };
+
 let activeFilter = 'all';
 
 function setFilter(cat) {
@@ -625,7 +628,12 @@ function setFilter(cat) {
 }
 
 document.querySelectorAll('.filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => setFilter(btn.dataset.cat));
+  btn.addEventListener('click', () => {
+    setFilter(btn.dataset.cat);
+    // Open the detail panel of the box that the button highlights. "All" shows the main text.
+    const id = FILTER_PANEL[btn.dataset.cat];
+    if (id) showPanel(id); else closePanel();
+  });
 });
 
 /* ══════════════════════════════════════════════
